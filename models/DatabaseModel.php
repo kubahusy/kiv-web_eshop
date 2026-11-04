@@ -1,6 +1,6 @@
 <?php
 
-class Database {
+class DatabaseModel {
     private string $host = 'localhost';
     private string $db_name = 'eshop';
     private string $username = 'root'; 
@@ -21,7 +21,6 @@ class Database {
                     ]
                 );
             } catch (PDOException $e) {
-                // V reálné aplikaci ošetřit lépe, pro školní projekt stačí vypsat chybu
                 echo "Chyba připojení k databázi: " . $e->getMessage();
                 exit;
             }

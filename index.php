@@ -1,9 +1,24 @@
 <?php
-require_once 'models/Database.php';
+define('ROOT_DIR', __DIR__);
 
-$database = new Database();
+require_once ROOT_DIR . '/models/DatabaseModel.php';
+$database = new DatabaseModel();
 $db = $database->connect();
 
-if ($db) {
-    echo "<h1>Připojení k databázi proběhlo úspěšně!</h1>";
+require_once ROOT_DIR . '/controllers/HomeController.php';
+require_once ROOT_DIR . '/controllers/ProductController.php';
+
+$page = $_GET['page'] ?? 'home';
+
+switch ($page) {
+    case 'produkty':
+        $controller = new ProductController($db);
+        $controller->index();
+        break;
+        
+    case 'home':
+    default:
+        $controller = new HomeController();
+        $controller->index();
+        break;
 }
