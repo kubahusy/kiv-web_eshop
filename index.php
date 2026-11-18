@@ -1,24 +1,51 @@
 <?php
+session_start();
 define('ROOT_DIR', __DIR__);
 
 require_once ROOT_DIR . '/models/DatabaseModel.php';
 $database = new DatabaseModel();
 $db = $database->connect();
 
-require_once ROOT_DIR . '/controllers/HomeController.php';
 require_once ROOT_DIR . '/controllers/ProductController.php';
 
-$page = $_GET['page'] ?? 'home';
+$page = $_GET['page'] ?? 'produkty';
 
 switch ($page) {
     case 'produkty':
         $controller = new ProductController($db);
         $controller->index();
         break;
-        
-    case 'home':
-    default:
-        $controller = new HomeController();
-        $controller->index();
+    case 'produkt':
+        $productController = new ProductController($db);
+        $productController->detail();
+        break;
+    case 'kosik':
+        require_once ROOT_DIR . '/controllers/CartController.php';
+        $cartController = new CartController($db);
+        $cartController->handleRequest();
+    break;
+    case 'login':
+        require_once ROOT_DIR . '/controllers/UserController.php';
+        (new UserController($db))->login();
+        break;
+    case 'register':
+        require_once ROOT_DIR . '/controllers/UserController.php';
+        (new UserController($db))->register();
+        break;
+    case 'logout':
+        require_once ROOT_DIR . '/controllers/UserController.php';
+        (new UserController($db))->logout();
+        break;
+    case 'profil':
+        require_once ROOT_DIR . '/controllers/UserController.php';
+        (new UserController($db))->profile();
+        break;
+    case 'moje_objednavky':
+        require_once ROOT_DIR . '/controllers/UserController.php';
+        (new UserController($db))->orders();
+        break;
+    case 'superadmin_uzivatele':
+        require_once ROOT_DIR . '/controllers/SuperAdminController.php';
+        (new SuperAdminController($db))->users();
         break;
 }

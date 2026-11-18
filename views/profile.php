@@ -1,0 +1,69 @@
+<div class="container my-4" style="max-width: 600px;">
+    <h2 class="mb-4">Můj profil</h2>
+
+    <?php if (!empty($success)): ?>
+        <div class="alert alert-success"><?= htmlspecialchars($success) ?></div>
+    <?php endif; ?>
+    <?php if (!empty($error)): ?>
+        <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
+    <?php endif; ?>
+
+    <div class="card shadow-sm p-4">
+        <div class="mb-3 d-flex justify-content-between align-items-center">
+            <div>
+                <span class="text-muted small">Uživatelské jméno:</span>
+                <div class="fw-bold fs-5"><?= htmlspecialchars($user['uzivatelske_jmeno']) ?></div>
+            </div>
+            <span class="badge bg-secondary"><?= htmlspecialchars($user['role_nazev']) ?></span>
+        </div>
+
+        <hr>
+
+        <form method="POST" action="index.php?page=profil">
+            <div class="row g-2 mb-3">
+                <div class="col-md-6">
+                    <label for="jmeno" class="form-label fw-bold">Jméno *</label>
+                    <input type="text" class="form-control" id="jmeno" name="jmeno" 
+                           value="<?= htmlspecialchars($user['jmeno']) ?>" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="prijmeni" class="form-label fw-bold">Příjmení *</label>
+                    <input type="text" class="form-control" id="prijmeni" name="prijmeni" 
+                           value="<?= htmlspecialchars($user['prijmeni']) ?>" required>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="email" class="form-label fw-bold">E-mail *</label>
+                <input type="email" class="form-control" id="email" name="email" 
+                       value="<?= htmlspecialchars($user['email']) ?>" required>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-bold">Výchozí doručovací adresa</label>
+                <div class="row g-2 mb-2">
+                    <div class="col-8">
+                        <input type="text" class="form-control" name="ulice" placeholder="Ulice" 
+                               value="<?= htmlspecialchars($adresaParts['ulice'] ?? '') ?>">
+                    </div>
+                    <div class="col-4">
+                        <input type="text" class="form-control" name="cp" placeholder="Č.p. / orient." 
+                               value="<?= htmlspecialchars($adresaParts['cp'] ?? '') ?>">
+                    </div>
+                </div>
+                <div class="row g-2">
+                    <div class="col-8">
+                        <input type="text" class="form-control" name="mesto" placeholder="Město / obec" 
+                               value="<?= htmlspecialchars($adresaParts['mesto'] ?? '') ?>">
+                    </div>
+                    <div class="col-4">
+                        <input type="text" class="form-control" name="psc" placeholder="PSČ (např. 301 00)" 
+                               maxlength="6" value="<?= htmlspecialchars($adresaParts['psc'] ?? '') ?>">
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Uložit změny</button>
+        </form>
+    </div>
+</div>
