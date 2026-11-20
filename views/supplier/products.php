@@ -22,6 +22,7 @@
                             <th>Kategorie / Skupina</th>
                             <th>Cena</th>
                             <th>Sklad</th>
+                            <th>Objednáno</th>
                             <th class="text-end">Akce</th>
                         </tr>
                     </thead>
@@ -36,14 +37,16 @@
                             <tr>
                                 <td>
                                     <?php if (!empty($p['img'])): ?>
-                                        <img src="uploads/<?= htmlspecialchars($p['img']) ?>" alt="" class="rounded border" style="width: 54px; height: 54px; object-fit: cover;">
+                                        <a href="index.php?page=produkt&id=<?= (int)$p['id'] ?>">
+                                            <img src="uploads/<?= htmlspecialchars($p['img']) ?>" alt="" class="rounded border" style="width: 54px; height: 54px; object-fit: cover;">
+                                        </a>
                                     <?php endif; ?>
                                 </td>
                                 <td>
                                     <a href="index.php?page=produkt&id=<?= (int)$p['id'] ?>" class="fw-bold text-decoration-none text-dark">
                                         <?= htmlspecialchars($p['nazev']) ?>
                                     </a>
-                                    <div class="text-muted small text-truncate" style="max-width: 320px;">
+                                    <div class="text-muted small text-truncate" style="max-width: 300px;">
                                         <?= strip_tags(str_replace(['</p>', '</li>', '<br>', '<br/>'], ' ', $p['popis'] ?? ''), '<b><strong><i><em><u><s>') ?>
                                     </div>
                                 </td>
@@ -68,6 +71,9 @@
                                     <?php else: ?>
                                         <span class="badge bg-success"><?= $sklad ?> ks</span>
                                     <?php endif; ?>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border"><?= (int)($p['prodano_ks'] ?? 0) ?> ks</span>
                                 </td>
                                 <td class="text-end">
                                     <div class="d-inline-flex gap-2">

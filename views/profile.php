@@ -63,7 +63,20 @@
                 </div>
             </div>
 
-            <button type="submit" class="btn btn-primary">Uložit změny</button>
-        </form>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">Uložit změny</button>
+
+                    <?php if ((int)($user['id_role'] ?? 2) !== 5): ?>
+                        <button type="submit" form="delete-account-form" class="btn btn-danger"
+                                onclick="return confirm('Opravdu chcete trvale smazat svůj účet? Tuto akci nelze vrátit zpět.');">
+                            Smazat účet
+                        </button>
+                    <?php endif; ?>
+                </div>
+            </form>
+
+            <?php if ((int)($user['id_role'] ?? 2) !== 5): ?>
+                <form id="delete-account-form" method="POST" action="index.php?page=smazat_ucet" class="d-none"></form>
+            <?php endif; ?>
     </div>
 </div>

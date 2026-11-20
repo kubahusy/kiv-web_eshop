@@ -50,14 +50,32 @@
                         </li>
                     <?php endif; ?>
 
+                    <?php if ($roleId === 4): ?>
+                        <li class="nav-item">
+                            <a class="nav-link <?= $currentPage === 'admin_recenze' ? 'active link-offset-4' : '' ?>" 
+                               href="index.php?page=admin_recenze">Recenze</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <?= $currentPage === 'admin_uzivatele' ? 'active link-offset-4' : '' ?>" 
+                               href="index.php?page=admin_uzivatele">Uživatelé</a>
+                        </li>
+                    <?php endif; ?>
+
                     <?php if ($roleId === 5): ?>
                         <li class="nav-item">
-                            <a class="nav-link text-warning fw-semibold <?= $currentPage === 'superadmin_uzivatele' ? 'active text-decoration-underline link-offset-4' : '' ?>" 
+                            <a class="nav-link <?= $currentPage === 'superadmin_uzivatele' ? 'active link-offset-4' : '' ?>" 
                                href="index.php?page=superadmin_uzivatele">Správa uživatelů</a>
                         </li>
                     <?php endif; ?>
 
                     <?php if (!empty($_SESSION['user'])): ?>
+                        <?php
+                            $roleLabels = [
+                                3 => ['text' => 'Dodavatel', 'class' => 'bg-info text-dark'],
+                                4 => ['text' => 'Admin', 'class' => 'bg-primary'],
+                                5 => ['text' => 'Superadmin', 'class' => 'bg-warning text-dark'],
+                            ];
+                        ?>
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle d-flex align-items-center gap-1 <?= in_array($currentPage, ['moje_objednavky', 'profil'], true) ? 'active' : '' ?>" 
                                href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -65,6 +83,11 @@
                                     <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z"/>
                                 </svg>
                                 <span><?= htmlspecialchars($_SESSION['user']['uzivatelske_jmeno']) ?></span>
+                                <?php if (isset($roleLabels[$roleId])): ?>
+                                    <span class="badge <?= $roleLabels[$roleId]['class'] ?> ms-1" style="font-size: 0.7rem;">
+                                        <?= $roleLabels[$roleId]['text'] ?>
+                                    </span>
+                                <?php endif; ?>
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end">
                                 <li>

@@ -72,11 +72,15 @@ $badgeClasses = [
                                                 <tr>
                                                     <td style="width: 44px;">
                                                         <?php if (!empty($pol['img'])): ?>
-                                                            <img src="uploads/<?= htmlspecialchars($pol['img']) ?>" alt="" class="rounded" style="width: 36px; height: 36px; object-fit: cover;">
+                                                            <a href="index.php?page=produkt&id=<?= (int)$pol['id_produktu'] ?>">
+                                                                <img src="uploads/<?= htmlspecialchars($pol['img']) ?>" alt="" class="rounded" style="width: 36px; height: 36px; object-fit: cover;">
+                                                            </a>
                                                         <?php endif; ?>
                                                     </td>
                                                     <td>
-                                                        <strong><?= htmlspecialchars($pol['nazev']) ?></strong>
+                                                        <a href="index.php?page=produkt&id=<?= (int)$pol['id_produktu'] ?>" class="fw-bold text-decoration-none text-dark">
+                                                            <?= htmlspecialchars($pol['nazev']) ?>
+                                                        </a>
                                                         <span class="badge bg-light text-dark border ms-1">EU <?= htmlspecialchars((string)$pol['velikost']) ?></span>
                                                     </td>
                                                     <td class="text-end"><?= (int)$pol['pocet'] ?> × <?= number_format((float)$pol['cena_za_kus'], 0, ',', ' ') ?> Kč</td>

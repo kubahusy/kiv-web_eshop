@@ -12,12 +12,13 @@
         <div class="d-flex flex-column gap-4">
             <?php foreach ($objednavky as $obj): ?>
                 <?php
+                    $stavId = (int)$obj['id_stav'];
                     $badgeClass = 'bg-secondary';
-                    if ((int)$obj['id_stav'] === 1) $badgeClass = 'bg-warning text-dark';
-                    elseif ((int)$obj['id_stav'] === 2) $badgeClass = 'bg-info text-dark';
-                    elseif ((int)$obj['id_stav'] === 3) $badgeClass = 'bg-primary';
-                    elseif ((int)$obj['id_stav'] === 4) $badgeClass = 'bg-success';
-                    elseif ((int)$obj['id_stav'] === 5) $badgeClass = 'bg-danger';
+                    if ($stavId === 1) $badgeClass = 'bg-warning text-dark';
+                    elseif ($stavId === 2) $badgeClass = 'bg-info text-dark';
+                    elseif ($stavId === 3) $badgeClass = 'bg-primary';
+                    elseif ($stavId === 4) $badgeClass = 'bg-success';
+                    elseif ($stavId === 5) $badgeClass = 'bg-danger';
                 ?>
                 <div class="card shadow-sm">
                     <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 bg-light">
@@ -39,17 +40,22 @@
                                         <th>Velikost</th>
                                         <th>Počet</th>
                                         <th class="text-end">Cena celkem</th>
+                                        <th class="text-end">Hodnocení</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <?php foreach ($obj['polozky'] as $pol): ?>
+                                        <?php
+                                            $pid = (int)$pol['id_produktu'];
+                                            $uzRecenzoval = !empty($recenzovaneProdukty[$pid]);
+                                        ?>
                                         <tr>
                                             <td>
                                                 <div class="d-flex align-items-center gap-2">
                                                     <?php if ($pol['img']): ?>
                                                         <img src="uploads/<?= htmlspecialchars($pol['img']) ?>" alt="" style="width: 45px; height: 45px; object-fit: cover;" class="rounded">
                                                     <?php endif; ?>
-                                                    <a href="index.php?page=produkt&id=<?= (int)$pol['id_produktu'] ?>" class="text-decoration-none fw-semibold text-dark">
+                                                    <a href="index.php?page=produkt&id=<?= $pid ?>" class="text-decoration-none fw-semibold text-dark">
                                                         <?= htmlspecialchars($pol['nazev']) ?>
                                                     </a>
                                                 </div>
@@ -58,6 +64,19 @@
                                             <td><?= (int)$pol['pocet'] ?> ks</td>
                                             <td class="text-end">
                                                 <?= number_format((float)$pol['cena_za_kus'] * (int)$pol['pocet'], 0, ',', ' ') ?> Kč
+                                            </td>
+                                            <td class="text-end">
+                                                <?php if ($stavId === 5): ?>
+                                                    <span class="text-muted small">—</span>
+                                                <?php elseif ($uzRecenzoval): ?>
+                                                    <a href="index.php?page=produkt&id=<?= $pid ?>#recenze" class="badge bg-success-subtle text-success border border-success-subtle text-decoration-none">
+                                                        ✓ Ohodnoceno
+                                                    </a>
+                                                <?php else: ?>
+                                                    <a href="index.php?page=produkt&id=<?= $pid ?>#recenze" class="btn btn-sm btn-outline-warning text-dark">
+                                                        ★ Napsat recenzi
+                                                    </a>
+                                                <?php endif; ?>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>

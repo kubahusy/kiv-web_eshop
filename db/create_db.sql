@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Počítač: 127.0.0.1
--- Vytvořeno: Pát 20. lis 2026, 21:12
+-- Vytvořeno: Pát 20. lis 2026, 22:48
 -- Verze serveru: 10.4.32-MariaDB
 -- Verze PHP: 8.2.12
 
@@ -67,8 +67,9 @@ CREATE TABLE `objednavky` (
 --
 
 INSERT INTO `objednavky` (`id`, `id_uzivatele`, `id_stav`, `jmeno`, `prijmeni`, `email`, `datum_a_cas`, `adresa_doruceni`) VALUES
-(1, 3, 4, 'Klára', 'Svobodová', 'klara.svobodova@seznam.cz', '2026-11-20 21:05:37', 'Klatovská 45, 123 56 Plzeň'),
-(2, 2, 5, 'Petr', 'Novák', 'petr.novak@eshop.cz', '2026-11-20 21:06:53', 'Klatovská 45, 555 55 Starý Plzenec');
+(1, 3, 5, 'Klára', 'Svobodová', 'klara.svobodova@seznam.cz', '2026-11-20 21:05:37', 'Klatovská 45, 123 56 Plzeň'),
+(2, 2, 5, 'Petr', 'Novák', 'petr.novak@eshop.cz', '2026-11-20 21:06:53', 'Klatovská 45, 555 55 Starý Plzenec'),
+(3, NULL, 5, 'afsfs', 'afasfd', 'kubahusy@sfosfj.cs', '2026-11-20 21:54:09', 'fsf fsf, 555 55 fsfsf');
 
 -- --------------------------------------------------------
 
@@ -111,7 +112,8 @@ CREATE TABLE `polozky_objednavky` (
 
 INSERT INTO `polozky_objednavky` (`id`, `id_objednavky`, `id_produktu`, `pocet`, `velikost`, `cena_za_kus`) VALUES
 (4, 1, 2, 1, 40.0, 1611.00),
-(5, 2, 1, 3, 43.0, 2541.50);
+(5, 2, 1, 3, 43.0, 2541.50),
+(6, 3, 1, 1, 44.0, 2541.50);
 
 -- --------------------------------------------------------
 
@@ -137,7 +139,7 @@ CREATE TABLE `produkty` (
 
 INSERT INTO `produkty` (`id`, `nazev`, `popis`, `cena`, `pocet`, `img`, `sleva`, `id_kategorie`, `id_pohlavi`) VALUES
 (1, 'Nike Air Force 1 Low', '<p>Ikonické kožené volnočasové tenisky v čistě bílém provedení pro každodenní nošení.</p>', 2990.00, 11, 'volnocasova-nike-af1-bila-panska.jpg', 15, 1, 1),
-(2, 'Converse Chuck Taylor All Star', 'Klasické červené plátěné tenisky s gumovou špičkou pro volný čas.', 1790.00, 19, 'volnocasova-converse-allstar-cervena-damska.jpg', 10, 1, 2),
+(2, 'Converse Chuck Taylor All Star', 'Klasické červené plátěné tenisky s gumovou špičkou pro volný čas.', 1790.00, 20, 'volnocasova-converse-allstar-cervena-damska.jpg', 10, 1, 2),
 (3, 'Vans Old Skool Kids', 'Odolné dětské skate tenisky s semišovým svrškem a vaflovou podrážkou.', 1390.00, 14, 'volnocasova-vans-oldskool-cerna-detska.jpg', 0, 1, 3),
 (4, 'Nike Zoom Pegasus Red', 'Lehká pánská běžecká obuv s citlivým odpružením na silnici i ovál.', 3290.00, 10, 'sportovni-nike-pegasus-cervena-panska.jpg', 20, 2, 1),
 (5, 'Nike Air Zoom Pastel', 'Dámské tréninkové tenisky s prodyšným svrškem pro běh i fitness.', 3090.00, 12, 'sportovni-nike-airzoom-pastel-damska.jpg', 25, 2, 2),
@@ -163,6 +165,33 @@ CREATE TABLE `recenze` (
   `komentar` text NOT NULL,
   `datum_a_cas` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_czech_ci;
+
+--
+-- Vypisuji data pro tabulku `recenze`
+--
+
+INSERT INTO `recenze` (`id`, `id_produktu`, `id_uzivatele`, `hodnoceni`, `komentar`, `datum_a_cas`) VALUES
+(1, 2, 3, 4, 'super, trochu tlaci ale to ja rada', '2026-11-20 21:27:03');
+
+-- --------------------------------------------------------
+
+--
+-- Struktura tabulky `recenze_hlasy`
+--
+
+CREATE TABLE `recenze_hlasy` (
+  `id` int(11) NOT NULL,
+  `id_recenze` int(11) NOT NULL,
+  `id_uzivatele` int(11) NOT NULL,
+  `hlas` enum('like','dislike') NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_czech_ci;
+
+--
+-- Vypisuji data pro tabulku `recenze_hlasy`
+--
+
+INSERT INTO `recenze_hlasy` (`id`, `id_recenze`, `id_uzivatele`, `hlas`) VALUES
+(1, 1, 1, 'like');
 
 -- --------------------------------------------------------
 
@@ -217,6 +246,7 @@ INSERT INTO `stav_objednavky` (`id`, `nazev`) VALUES
 CREATE TABLE `uzivatele` (
   `id` int(11) NOT NULL,
   `id_role` int(11) NOT NULL,
+  `zadost_dodavatel` tinyint(1) NOT NULL DEFAULT 0,
   `uzivatelske_jmeno` varchar(50) NOT NULL,
   `jmeno` varchar(50) NOT NULL,
   `prijmeni` varchar(50) NOT NULL,
@@ -229,10 +259,10 @@ CREATE TABLE `uzivatele` (
 -- Vypisuji data pro tabulku `uzivatele`
 --
 
-INSERT INTO `uzivatele` (`id`, `id_role`, `uzivatelske_jmeno`, `jmeno`, `prijmeni`, `heslo`, `email`, `adresa`) VALUES
-(1, 5, 'husakjak', 'Jakub', 'Husák', '$2y$10$.LD5eeeskbs7Sr3NWMCZ9.5qR.MPZZavMrSFSth5a62cdoLHCeTm2', 'jakub.husak@eshop.cz', NULL),
-(2, 4, 'admin_novak', 'Petr', 'Novák', '$2y$10$ef2g9zAr8/Nz0LKAgQzPfe8./cZP2WPs1ZHWHnTZmjmDHXjsADM5q', 'petr.novak@eshop.cz', NULL),
-(3, 3, 'klara_svobodova', 'Klára', 'Svobodová', '$2y$10$rtFgRbwIz61PpjL4yr4riuvGzyV/tQjQycYGpSyBkNIQ6T/AIlR0m', 'klara.svobodova@seznam.cz', NULL);
+INSERT INTO `uzivatele` (`id`, `id_role`, `zadost_dodavatel`, `uzivatelske_jmeno`, `jmeno`, `prijmeni`, `heslo`, `email`, `adresa`) VALUES
+(1, 5, 0, 'husakjak', 'Jakub', 'Husák', '$2y$10$.LD5eeeskbs7Sr3NWMCZ9.5qR.MPZZavMrSFSth5a62cdoLHCeTm2', 'jakub.husak@eshop.cz', NULL),
+(2, 4, 0, 'admin_novak', 'Petr', 'Novák', '$2y$10$ef2g9zAr8/Nz0LKAgQzPfe8./cZP2WPs1ZHWHnTZmjmDHXjsADM5q', 'petr.novak@eshop.cz', NULL),
+(3, 3, 0, 'klara_svobodova', 'Klára', 'Svobodová', '$2y$10$rtFgRbwIz61PpjL4yr4riuvGzyV/tQjQycYGpSyBkNIQ6T/AIlR0m', 'klara.svobodova@seznam.cz', NULL);
 
 --
 -- Indexy pro exportované tabulky
@@ -283,6 +313,14 @@ ALTER TABLE `recenze`
   ADD KEY `id_uzivatele` (`id_uzivatele`);
 
 --
+-- Indexy pro tabulku `recenze_hlasy`
+--
+ALTER TABLE `recenze_hlasy`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `unikatni_hlas` (`id_recenze`,`id_uzivatele`),
+  ADD KEY `id_uzivatele` (`id_uzivatele`);
+
+--
 -- Indexy pro tabulku `role`
 --
 ALTER TABLE `role`
@@ -315,7 +353,7 @@ ALTER TABLE `kategorie`
 -- AUTO_INCREMENT pro tabulku `objednavky`
 --
 ALTER TABLE `objednavky`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT pro tabulku `pohlavi`
@@ -327,19 +365,25 @@ ALTER TABLE `pohlavi`
 -- AUTO_INCREMENT pro tabulku `polozky_objednavky`
 --
 ALTER TABLE `polozky_objednavky`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT pro tabulku `produkty`
 --
 ALTER TABLE `produkty`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
 
 --
 -- AUTO_INCREMENT pro tabulku `recenze`
 --
 ALTER TABLE `recenze`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
+-- AUTO_INCREMENT pro tabulku `recenze_hlasy`
+--
+ALTER TABLE `recenze_hlasy`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT pro tabulku `role`
@@ -357,7 +401,7 @@ ALTER TABLE `stav_objednavky`
 -- AUTO_INCREMENT pro tabulku `uzivatele`
 --
 ALTER TABLE `uzivatele`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- Omezení pro exportované tabulky
@@ -390,6 +434,13 @@ ALTER TABLE `produkty`
 ALTER TABLE `recenze`
   ADD CONSTRAINT `recenze_ibfk_1` FOREIGN KEY (`id_produktu`) REFERENCES `produkty` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `recenze_ibfk_2` FOREIGN KEY (`id_uzivatele`) REFERENCES `uzivatele` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Omezení pro tabulku `recenze_hlasy`
+--
+ALTER TABLE `recenze_hlasy`
+  ADD CONSTRAINT `recenze_hlasy_ibfk_1` FOREIGN KEY (`id_recenze`) REFERENCES `recenze` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `recenze_hlasy_ibfk_2` FOREIGN KEY (`id_uzivatele`) REFERENCES `uzivatele` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Omezení pro tabulku `uzivatele`

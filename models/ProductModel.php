@@ -31,10 +31,16 @@ class ProductModel {
     }
 
     public function getAllProductsWithDetails(): array {
-        $sql = "SELECT p.*, k.nazev AS kategorie_nazev, poh.nazev AS pohlavi_nazev
+        $sql = "SELECT p.*,
+                       k.nazev AS kategorie_nazev,
+                       poh.nazev AS pohlavi_nazev,
+                       COALESCE(SUM(CASE WHEN o.id_stav != 5 THEN po.pocet ELSE 0 END), 0) AS prodano_ks
                 FROM produkty p
                 LEFT JOIN kategorie k ON p.id_kategorie = k.id
                 LEFT JOIN pohlavi poh ON p.id_pohlavi = poh.id
+                LEFT JOIN polozky_objednavky po ON p.id = po.id_produktu
+                LEFT JOIN objednavky o ON po.id_objednavky = o.id
+                GROUP BY p.id, k.nazev, poh.nazev
                 ORDER BY p.id DESC";
         $stmt = $this->db->query($sql);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);

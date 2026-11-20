@@ -39,16 +39,17 @@ class UserModel {
     }
 
     public function register(array $data): int {
-        $sql = "INSERT INTO uzivatele (id_role, uzivatelske_jmeno, jmeno, prijmeni, heslo, email, adresa)
-                VALUES (2, :username, :jmeno, :prijmeni, :heslo, :email, :adresa)";
+        $sql = "INSERT INTO uzivatele (uzivatelske_jmeno, jmeno, prijmeni, email, adresa, heslo, id_role, zadost_dodavatel)
+                VALUES (:uzivatelske_jmeno, :jmeno, :prijmeni, :email, :adresa, :heslo, 2, :zadost_dodavatel)";
         $stmt = $this->db->prepare($sql);
         $stmt->execute([
-            ':username' => $data['uzivatelske_jmeno'],
-            ':jmeno'    => $data['jmeno'],
-            ':prijmeni' => $data['prijmeni'],
-            ':heslo'    => password_hash($data['heslo'], PASSWORD_DEFAULT),
-            ':email'    => $data['email'],
-            ':adresa'   => $data['adresa'] !== '' ? $data['adresa'] : null
+            ':uzivatelske_jmeno' => $data['uzivatelske_jmeno'],
+            ':jmeno'             => $data['jmeno'],
+            ':prijmeni'          => $data['prijmeni'],
+            ':email'             => $data['email'],
+            ':adresa'            => $data['adresa'],
+            ':heslo'             => password_hash($data['heslo'], PASSWORD_DEFAULT),
+            ':zadost_dodavatel'  => !empty($data['zadost_dodavatel']) ? 1 : 0
         ]);
 
         return (int)$this->db->lastInsertId();

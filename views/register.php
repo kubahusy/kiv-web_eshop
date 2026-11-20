@@ -67,6 +67,14 @@
                 </div>
             </div>
 
+            <div class="mb-3 form-check">
+                <input type="checkbox" class="form-check-input" id="zadost_dodavatel" name="zadost_dodavatel" value="1"
+                    <?= !empty($old['zadost_dodavatel']) ? 'checked' : '' ?>>
+                <label class="form-check-label" for="zadost_dodavatel">
+                    Chci se registrovat jako <strong>dodavatel</strong> <div class="text-muted small">(dodavatelský účet bude vytvořen po schválení administrátorem)</div>
+                </label>
+            </div>
+
             <button type="submit" class="btn btn-primary w-100">Vytvořit účet</button>
         </form>
 

@@ -60,6 +60,26 @@ switch ($page) {
         require_once ROOT_DIR . '/controllers/SuperAdminController.php';
         (new SuperAdminController($db))->users();
         break;
+    case 'pridat_recenzi':
+        $productController = new ProductController($db);
+        $productController->addReview();
+        break;
+    case 'hlasovat_recenze':
+        $productController = new ProductController($db);
+        $productController->voteReview();
+        break;
+    case 'admin_recenze':
+        require_once ROOT_DIR . '/controllers/AdminController.php';
+        (new AdminController($db))->reviews();
+        break;
+    case 'admin_uzivatele':
+        require_once ROOT_DIR . '/controllers/AdminController.php';
+        (new AdminController($db))->users();
+        break;
+    case 'smazat_ucet':
+        require_once ROOT_DIR . '/controllers/UserController.php';
+        (new UserController($db))->deleteAccount();
+        break;
     default:
         $controller = new ProductController($db);
         $controller->index();

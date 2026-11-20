@@ -1,14 +1,17 @@
 <?php
 require_once ROOT_DIR . '/models/UserModel.php';
 require_once ROOT_DIR . '/models/OrderModel.php';
+require_once ROOT_DIR . '/models/ReviewModel.php';
 
 class UserController {
     private UserModel $userModel;
     private OrderModel $orderModel;
+    private ReviewModel $reviewModel;
 
     public function __construct(?PDO $db) {
         $this->userModel = new UserModel($db);
         $this->orderModel = new OrderModel($db);
+        $this->reviewModel = new ReviewModel($db);
     }
 
     public function render(string $viewName, array $data = []) {
@@ -62,7 +65,8 @@ class UserController {
                 'ulice'             => trim($_POST['ulice'] ?? ''),
                 'cp'                => trim($_POST['cp'] ?? ''),
                 'mesto'             => trim($_POST['mesto'] ?? ''),
-                'psc'               => trim($_POST['psc'] ?? '')
+                'psc'               => trim($_POST['psc'] ?? ''),
+                'zadost_dodavatel'  => isset($_POST['zadost_dodavatel']) ? 1 : 0
             ];
             $heslo = $_POST['heslo'] ?? '';
             $hesloPotvrzeni = $_POST['heslo_potvrzeni'] ?? '';
@@ -92,11 +96,18 @@ class UserController {
                     'prijmeni'          => $old['prijmeni'],
                     'email'             => $old['email'],
                     'adresa'            => $sloucenaAdresa ?? '',
-                    'heslo'             => $heslo
+                    'heslo'             => $heslo,
+                    'zadost_dodavatel'  => $old['zadost_dodavatel']
                 ]);
                 $user = $this->userModel->getUserById($newUserId);
                 unset($user['heslo']);
                 $_SESSION['user'] = $user;
+
+                if (!empty($old['zadost_dodavatel'])) {
+                    $_SESSION['flash_success'] = 'Registrace proběhla úspěšně. Vaše žádost o roli dodavatele byla odeslána ke schválení administrátorovi.';
+                } else {
+                    $_SESSION['flash_success'] = 'Registrace proběhla úspěšně. Vítejte!';
+                }
 
                 header('Location: index.php?page=produkty');
                 exit;
@@ -172,6 +183,46 @@ class UserController {
         $userId = (int)$_SESSION['user']['id'];
         $objednavky = $this->orderModel->getOrdersByUserId($userId);
 
-        $this->render('orders', ['objednavky' => $objednavky]);
+        $recenzovaneProdukty = [];
+        foreach ($objednavky as $obj) {
+            foreach ($obj['polozky'] as $pol) {
+                $pid = (int)$pol['id_produktu'];
+                if (!isset($recenzovaneProdukty[$pid])) {
+                    $recenzovaneProdukty[$pid] = $this->reviewModel->hasUserReviewed($userId, $pid);
+                }
+            }
+        }
+
+        $this->render('orders', [
+            'objednavky'          => $objednavky,
+            'recenzovaneProdukty' => $recenzovaneProdukty
+        ]);
+    }
+    public function deleteAccount(): void {
+        if (empty($_SESSION['user'])) {
+            header('Location: index.php?page=login');
+            exit;
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: index.php?page=profil');
+            exit;
+        }
+
+        $userId = (int)$_SESSION['user']['id'];
+        $roleId = (int)($_SESSION['user']['id_role'] ?? 2);
+
+        if ($roleId === 5) {
+            $_SESSION['flash_error'] = 'Účet Superadmina nelze smazat.';
+            header('Location: index.php?page=profil');
+            exit;
+        }
+
+        $this->userModel->deleteUser($userId);
+        unset($_SESSION['user'], $_SESSION['kosik']);
+        $_SESSION['flash_success'] = 'Váš účet byl trvale odstraněn.';
+
+        header('Location: index.php?page=produkty');
+        exit;
     }
 }
