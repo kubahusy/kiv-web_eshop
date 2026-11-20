@@ -18,7 +18,7 @@ class SuperadminController {
     private function requireSuperadmin(): void {
         $roleId = (int)($_SESSION['user']['id_role'] ?? 1);
         if ($roleId !== 5) {
-            $_SESSION['flash_error'] = 'Přístup odepřen. Tato sekce je určena pouze pro Superadmina.';
+            $_SESSION['flash_error'] = 'Na zobrazení této stránky nemáte oprávnění.';
             header('Location: index.php?page=produkty');
             exit;
         }

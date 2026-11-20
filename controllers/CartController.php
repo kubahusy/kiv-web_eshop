@@ -62,14 +62,29 @@ class CartController {
             exit;
         }
 
+        // Součet kusů tohoto produktu v košíku napříč všemi velikostmi
+        $celkemVKosikuProProdukt = 0;
+        foreach ($_SESSION['kosik'] as $v) {
+            if ((int)$v['id_produktu'] === $productId) {
+                $celkemVKosikuProProdukt += (int)$v['pocet'];
+            }
+        }
+
+        $zbyvaSkladem = max(0, (int)$produkt['pocet'] - $celkemVKosikuProProdukt);
+        if ($zbyvaSkladem <= 0) {
+            $_SESSION['flash_error'] = 'V košíku už máte všechny dostupné kusy tohoto modelu skladem.';
+            header('Location: ' . ($_SERVER['HTTP_REFERER'] ?? 'index.php?page=produkty'));
+            exit;
+        }
+
+        $pridatPocet = min($zbyvaSkladem, $pocet);
         $key = $productId . '_' . number_format($velikost, 1, '.', '');
-        $aktualniVKosiku = $_SESSION['kosik'][$key]['pocet'] ?? 0;
-        $novyPocet = min((int)$produkt['pocet'], $aktualniVKosiku + $pocet);
+        $aktualniProVelikost = $_SESSION['kosik'][$key]['pocet'] ?? 0;
 
         $_SESSION['kosik'][$key] = [
             'id_produktu' => $productId,
             'velikost'    => $velikost,
-            'pocet'       => $novyPocet
+            'pocet'       => $aktualniProVelikost + $pridatPocet
         ];
 
         $cena = (float)$produkt['cena'];
@@ -80,7 +95,7 @@ class CartController {
             'nazev'    => $produkt['nazev'],
             'img'      => $produkt['img'],
             'velikost' => $velikost,
-            'pocet'    => $pocet,
+            'pocet'    => $pridatPocet,
             'cena'     => $finalniCena
         ];
 
@@ -107,12 +122,25 @@ class CartController {
 
                     unset($_SESSION['kosik'][$oldKey]);
 
+                    // Kusy stejného produktu v ostatních velikostech, které už v košíku zůstávají
+                    $ostatniVelikostiPocet = 0;
+                    foreach ($_SESSION['kosik'] as $k => $v) {
+                        if ((int)$v['id_produktu'] === (int)$item['id_produktu'] && $k !== $newKey) {
+                            $ostatniVelikostiPocet += (int)$v['pocet'];
+                        }
+                    }
+
                     $existujiciPocet = $_SESSION['kosik'][$newKey]['pocet'] ?? 0;
-                    $_SESSION['kosik'][$newKey] = [
-                        'id_produktu' => $item['id_produktu'],
-                        'velikost'    => $velikost,
-                        'pocet'       => min($maxSklad, $existujiciPocet + $novyPocet)
-                    ];
+                    $volnaKapacita = max(0, $maxSklad - $ostatniVelikostiPocet);
+                    $vyslednyPocet = min($volnaKapacita, $existujiciPocet + $novyPocet);
+
+                    if ($vyslednyPocet > 0) {
+                        $_SESSION['kosik'][$newKey] = [
+                            'id_produktu' => $item['id_produktu'],
+                            'velikost'    => $velikost,
+                            'pocet'       => $vyslednyPocet
+                        ];
+                    }
                 }
             }
         }
@@ -134,6 +162,13 @@ class CartController {
         $polozky = [];
         $celkovaCena = 0;
 
+        // Nejdřív spočítáme celkové počty po produktech kvůli správnému limitu max v inputu
+        $souctyProduktu = [];
+        foreach ($_SESSION['kosik'] as $item) {
+            $pid = (int)$item['id_produktu'];
+            $souctyProduktu[$pid] = ($souctyProduktu[$pid] ?? 0) + (int)$item['pocet'];
+        }
+
         foreach ($_SESSION['kosik'] as $key => $item) {
             $produkt = $this->productModel->getProductById($item['id_produktu']);
             if (!$produkt) {
@@ -141,6 +176,7 @@ class CartController {
                 continue;
             }
 
+            $pid = (int)$produkt['id'];
             $cena = (float)$produkt['cena'];
             $sleva = (int)($produkt['sleva'] ?? 0);
             $cenaZaKus = $sleva > 0 ? round($cena * (1 - $sleva / 100), 2) : $cena;
@@ -155,12 +191,15 @@ class CartController {
                 $dostupneVelikosti = [40, 41, 41.5, 42, 42.5, 43, 44, 45, 46];
             }
 
+            $ostatniVelikosti = ($souctyProduktu[$pid] ?? 0) - (int)$item['pocet'];
+            $maxProTentoRadek = max(1, (int)$produkt['pocet'] - $ostatniVelikosti);
+
             $polozky[$key] = [
                 'key'               => $key,
-                'id_produktu'       => (int)$produkt['id'],
+                'id_produktu'       => $pid,
                 'nazev'             => $produkt['nazev'],
                 'img'               => $produkt['img'],
-                'skladem'           => (int)$produkt['pocet'],
+                'skladem'           => $maxProTentoRadek,
                 'velikost'          => $item['velikost'],
                 'pocet'             => $item['pocet'],
                 'cena_za_kus'       => $cenaZaKus,

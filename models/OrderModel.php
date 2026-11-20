@@ -10,7 +10,6 @@ class OrderModel {
         try {
             $this->db->beginTransaction();
 
-            // 1. Vložení hlavičky objednávky (id_stav = 1 je 'Čeká na zpracování')
             $sqlOrder = "INSERT INTO objednavky (id_uzivatele, id_stav, jmeno, prijmeni, email, adresa_doruceni)
                          VALUES (:id_uzivatele, 1, :jmeno, :prijmeni, :email, :adresa)";
             $stmtOrder = $this->db->prepare($sqlOrder);
@@ -24,7 +23,6 @@ class OrderModel {
 
             $orderId = (int)$this->db->lastInsertId();
 
-            // 2. Příprava dotazů pro položky a odečet ze skladu
             $sqlItem = "INSERT INTO polozky_objednavky (id_objednavky, id_produktu, pocet, velikost, cena_za_kus)
                         VALUES (:id_objednavky, :id_produktu, :pocet, :velikost, :cena_za_kus)";
             $stmtItem = $this->db->prepare($sqlItem);
@@ -33,7 +31,6 @@ class OrderModel {
             $stmtStock = $this->db->prepare($sqlStock);
 
             foreach ($cartItems as $item) {
-                // Kontrola a odečtení ze skladu
                 $stmtStock->execute([
                     ':pocet'       => $item['pocet'],
                     ':id_produktu' => $item['id_produktu'],
@@ -44,7 +41,6 @@ class OrderModel {
                     throw new Exception("Produkt '{$item['nazev']}' již není skladem v požadovaném množství.");
                 }
 
-                // Uložení položky objednávky
                 $stmtItem->execute([
                     ':id_objednavky' => $orderId,
                     ':id_produktu'   => $item['id_produktu'],
@@ -63,6 +59,7 @@ class OrderModel {
             throw $e;
         }
     }
+
     public function getOrdersByUserId(int $userId): array {
         $sql = "SELECT o.*, s.nazev AS stav_nazev
                 FROM objednavky o
@@ -73,6 +70,22 @@ class OrderModel {
         $stmt->execute([$userId]);
         $objednavky = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+        return $this->attachItemsToOrders($objednavky);
+    }
+
+    public function getAllOrders(): array {
+        $sql = "SELECT o.*, s.nazev AS stav_nazev, u.uzivatelske_jmeno
+                FROM objednavky o
+                JOIN stav_objednavky s ON o.id_stav = s.id
+                LEFT JOIN uzivatele u ON o.id_uzivatele = u.id
+                ORDER BY o.datum_a_cas DESC";
+        $stmt = $this->db->query($sql);
+        $objednavky = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return $this->attachItemsToOrders($objednavky);
+    }
+
+    private function attachItemsToOrders(array $objednavky): array {
         $sqlItems = "SELECT po.*, p.nazev, p.img
                      FROM polozky_objednavky po
                      JOIN produkty p ON po.id_produktu = p.id
@@ -91,5 +104,59 @@ class OrderModel {
         }
 
         return $objednavky;
+    }
+
+    public function getOrderStatuses(): array {
+        $stmt = $this->db->query("SELECT * FROM stav_objednavky ORDER BY id ASC");
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function updateOrderStatus(int $orderId, int $newStatusId): void {
+        try {
+            $this->db->beginTransaction();
+
+            $stmtCur = $this->db->prepare("SELECT id_stav FROM objednavky WHERE id = ? FOR UPDATE");
+            $stmtCur->execute([$orderId]);
+            $currentStatusId = (int)$stmtCur->fetchColumn();
+
+            if ($currentStatusId === 0) {
+                throw new Exception('Objednávka nebyla nalezena.');
+            }
+
+            if ($currentStatusId !== $newStatusId) {
+                $stmtItems = $this->db->prepare("SELECT id_produktu, pocet FROM polozky_objednavky WHERE id_objednavky = ?");
+                $stmtItems->execute([$orderId]);
+                $items = $stmtItems->fetchAll(PDO::FETCH_ASSOC);
+
+                // Zrušení objednávky -> vrátíme kusy zpět na sklad
+                if ($currentStatusId !== 5 && $newStatusId === 5) {
+                    $stmtReturn = $this->db->prepare("UPDATE produkty SET pocet = pocet + ? WHERE id = ?");
+                    foreach ($items as $item) {
+                        $stmtReturn->execute([(int)$item['pocet'], (int)$item['id_produktu']]);
+                    }
+                }
+
+                // Obnovení dříve zrušené objednávky -> znovu odečteme ze skladu
+                if ($currentStatusId === 5 && $newStatusId !== 5) {
+                    $stmtTake = $this->db->prepare("UPDATE produkty SET pocet = pocet - ? WHERE id = ? AND pocet >= ?");
+                    foreach ($items as $item) {
+                        $stmtTake->execute([(int)$item['pocet'], (int)$item['id_produktu'], (int)$item['pocet']]);
+                        if ($stmtTake->rowCount() === 0) {
+                            throw new Exception('Nelze obnovit objednávku — některý z produktů už nemá dostatek kusů skladem.');
+                        }
+                    }
+                }
+
+                $stmtUpd = $this->db->prepare("UPDATE objednavky SET id_stav = ? WHERE id = ?");
+                $stmtUpd->execute([$newStatusId, $orderId]);
+            }
+
+            $this->db->commit();
+        } catch (Exception $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
     }
 }

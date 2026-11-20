@@ -3,6 +3,17 @@ $cena = (float)$produkt['cena'];
 $sleva = (int)($produkt['sleva'] ?? 0);
 $finalniCena = $sleva > 0 ? $cena * (1 - $sleva / 100) : $cena;
 $skladem = (int)$produkt['pocet'];
+
+// Spočítáme, kolik párů tohoto modelu už má uživatel v košíku (napříč velikostmi)
+$vKosiku = 0;
+if (!empty($_SESSION['kosik'])) {
+    foreach ($_SESSION['kosik'] as $polozka) {
+        if ((int)$polozka['id_produktu'] === (int)$produkt['id']) {
+            $vKosiku += (int)$polozka['pocet'];
+        }
+    }
+}
+$dostupneKs = max(0, $skladem - $vKosiku);
 ?>
 
 <div class="container my-4">
@@ -33,8 +44,7 @@ $skladem = (int)$produkt['pocet'];
                 </div>
 
                 <h1 class="h2 mb-3"><?= htmlspecialchars($produkt['nazev']) ?></h1>
-                <p class="text-muted mb-4"><?= nl2br(htmlspecialchars($produkt['popis'])) ?></p>
-
+                <p class="card-text text-muted small flex-grow-1"><?= strip_tags(str_replace(['</p>', '</li>', '<br>', '<br/>'], ' ', $produkt['popis'] ?? 'Bez popisu'), '<b><strong><i><em><u><s>') ?></p>
                 <!-- Cena -->
                 <div class="mb-3">
                     <?php if ($sleva > 0): ?>
@@ -50,15 +60,22 @@ $skladem = (int)$produkt['pocet'];
 
                 <!-- Skladová dostupnost -->
                 <div class="mb-4">
-                    <?php if ($skladem > 0): ?>
-                        <span class="text-success fw-semibold">● Skladem (<?= $skladem ?> ks)</span>
+                    <?php if ($dostupneKs > 0): ?>
+                        <span class="text-success fw-semibold">
+                            ● Skladem (<?= $dostupneKs ?> ks)
+                            <?php if ($vKosiku > 0): ?>
+                                <span class="text-muted fw-normal small">(další <?= $vKosiku ?> ks máte v košíku)</span>
+                            <?php endif; ?>
+                        </span>
+                    <?php elseif ($vKosiku > 0): ?>
+                        <span class="text-warning text-dark fw-semibold">● Všechny dostupné kusy (<?= $vKosiku ?> ks) už máte v košíku</span>
                     <?php else: ?>
                         <span class="text-danger fw-semibold">● Momentálně vyprodáno</span>
                     <?php endif; ?>
                 </div>
 
                 <!-- Formulář pro přidání do košíku -->
-                <?php if ($skladem > 0): ?>
+                <?php if ($dostupneKs > 0): ?>
                     <form method="POST" action="index.php?page=kosik&action=pridat">
                         <input type="hidden" name="id_produktu" value="<?= (int)$produkt['id'] ?>">
 
@@ -79,7 +96,7 @@ $skladem = (int)$produkt['pocet'];
                         <div class="row g-2 align-items-end mb-4">
                             <div class="col-4 col-sm-3">
                                 <label for="pocet" class="form-label fw-bold">Počet párů:</label>
-                                <input type="number" class="form-control" name="pocet" id="pocet" value="1" min="1" max="<?= $skladem ?>" required>
+                                <input type="number" class="form-control" name="pocet" id="pocet" value="1" min="1" max="<?= $dostupneKs ?>" required>
                             </div>
                             <div class="col-8 col-sm-9">
                                 <button type="submit" class="btn btn-primary btn-lg w-100 d-flex align-items-center justify-content-center gap-2">
@@ -91,6 +108,8 @@ $skladem = (int)$produkt['pocet'];
                             </div>
                         </div>
                     </form>
+                <?php elseif ($vKosiku > 0): ?>
+                    <a href="index.php?page=kosik" class="btn btn-outline-primary btn-lg w-100">Přejít do košíku</a>
                 <?php endif; ?>
             </div>
         </div>

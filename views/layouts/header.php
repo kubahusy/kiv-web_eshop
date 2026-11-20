@@ -20,10 +20,13 @@
         }
     }
     $roleId = (int)($_SESSION['user']['id_role'] ?? 1);
+    $currentPage = $_GET['page'] ?? 'produkty';
     ?>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm mb-4">
         <div class="container">
-            <a class="navbar-brand" href="index.php?page=produkty">E-shop</a>
+            <a class="navbar-brand d-flex align-items-center" href="index.php?page=produkty">
+                <img src="uploads/logo.png" alt="E-shop" height="36">
+            </a>
             
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Přepnout navigaci">
                 <span class="navbar-toggler-icon"></span>
@@ -32,42 +35,65 @@
             <div class="collapse navbar-collapse" id="mainNavbar">
                 <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
                     <li class="nav-item">
-                        <a class="nav-link" href="index.php?page=produkty">Katalog bot</a>
+                        <a class="nav-link <?= in_array($currentPage, ['produkty', 'produkt'], true) ? 'active' : '' ?>" 
+                           href="index.php?page=produkty">Katalog bot</a>
                     </li>
+
+                    <?php if ($roleId === 3): ?>
+                        <li class="nav-item">
+                            <a class="nav-link <?= in_array($currentPage, ['dodavatel_produkty', 'dodavatel_produkt_form'], true) ? 'active link-offset-4' : '' ?>" 
+                               href="index.php?page=dodavatel_produkty">Správa bot</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <?= $currentPage === 'dodavatel_objednavky' ? 'active link-offset-4' : '' ?>" 
+                               href="index.php?page=dodavatel_objednavky">Objednávky</a>
+                        </li>
+                    <?php endif; ?>
 
                     <?php if ($roleId === 5): ?>
                         <li class="nav-item">
-                            <a class="nav-link text-warning fw-semibold" href="index.php?page=superadmin_uzivatele">Správa uživatelů</a>
+                            <a class="nav-link text-warning fw-semibold <?= $currentPage === 'superadmin_uzivatele' ? 'active text-decoration-underline link-offset-4' : '' ?>" 
+                               href="index.php?page=superadmin_uzivatele">Správa uživatelů</a>
                         </li>
                     <?php endif; ?>
 
                     <?php if (!empty($_SESSION['user'])): ?>
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle d-flex align-items-center gap-1" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center gap-1 <?= in_array($currentPage, ['moje_objednavky', 'profil'], true) ? 'active' : '' ?>" 
+                               href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
                                     <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z"/>
                                 </svg>
                                 <span><?= htmlspecialchars($_SESSION['user']['uzivatelske_jmeno']) ?></span>
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end">
-                                <li><a class="dropdown-item" href="index.php?page=moje_objednavky">Moje objednávky</a></li>
-                                <li><a class="dropdown-item" href="index.php?page=profil">Můj profil</a></li>
+                                <li>
+                                    <a class="dropdown-item <?= $currentPage === 'moje_objednavky' ? 'active' : '' ?>" 
+                                       href="index.php?page=moje_objednavky">Moje objednávky</a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item <?= $currentPage === 'profil' ? 'active' : '' ?>" 
+                                       href="index.php?page=profil">Můj profil</a>
+                                </li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li><a class="dropdown-item text-danger" href="index.php?page=logout">Odhlásit se</a></li>
                             </ul>
                         </li>
                     <?php else: ?>
                         <li class="nav-item">
-                            <a class="nav-link" href="index.php?page=login">Přihlásit se</a>
+                            <a class="nav-link <?= $currentPage === 'login' ? 'active' : '' ?>" 
+                               href="index.php?page=login">Přihlásit se</a>
                         </li>
                         <li class="nav-item">
-                            <a class="btn btn-outline-light btn-sm" href="index.php?page=register">Registrace</a>
+                            <a class="btn <?= $currentPage === 'register' ? 'btn-light text-dark' : 'btn-outline-light' ?> btn-sm" 
+                               href="index.php?page=register">Registrace</a>
                         </li>
                     <?php endif; ?>
 
                     <!-- Pouze ikona košíku -->
                     <li class="nav-item ms-lg-1">
-                        <a class="nav-link position-relative d-inline-flex align-items-center" href="index.php?page=kosik" title="Nákupní košík" aria-label="Nákupní košík">
+                        <a class="nav-link position-relative d-inline-flex align-items-center <?= $currentPage === 'kosik' ? 'active' : '' ?>" 
+                           href="index.php?page=kosik" title="Nákupní košík" aria-label="Nákupní košík">
                             <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16">
                                 <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5M3.102 4l1.313 7h8.17l1.313-7zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4m-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2m7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/>
                             </svg>
@@ -83,3 +109,18 @@
         </div>
     </nav>
     <div class="container flex-grow-1">
+        <?php if (!empty($_SESSION['flash_error'])): ?>
+            <div class="alert alert-danger alert-dismissible fade show">
+                <?= htmlspecialchars($_SESSION['flash_error']) ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <?php unset($_SESSION['flash_error']); ?>
+        <?php endif; ?>
+
+        <?php if (!empty($_SESSION['flash_success'])): ?>
+            <div class="alert alert-success alert-dismissible fade show">
+                <?= htmlspecialchars($_SESSION['flash_success']) ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <?php unset($_SESSION['flash_success']); ?>
+        <?php endif; ?>

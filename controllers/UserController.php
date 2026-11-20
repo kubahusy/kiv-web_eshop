@@ -107,7 +107,7 @@ class UserController {
     }
 
     public function logout() {
-        unset($_SESSION['user']);
+        unset($_SESSION['user'], $_SESSION['kosik']);
         header('Location: index.php?page=produkty');
         exit;
     }

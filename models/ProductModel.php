@@ -7,13 +7,13 @@ class ProductModel {
     }
 
     public function getCategories(): array {
-        $stmt = $this->db->query("SELECT * FROM kategorie");
-        return $stmt->fetchAll();
+        $stmt = $this->db->query("SELECT * FROM kategorie ORDER BY id ASC");
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function getGenders(): array {
-        $stmt = $this->db->query("SELECT * FROM pohlavi");
-        return $stmt->fetchAll();
+        $stmt = $this->db->query("SELECT * FROM pohlavi ORDER BY id ASC");
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function getPriceBounds(): array {
@@ -30,6 +30,16 @@ class ProductModel {
         ];
     }
 
+    public function getAllProductsWithDetails(): array {
+        $sql = "SELECT p.*, k.nazev AS kategorie_nazev, poh.nazev AS pohlavi_nazev
+                FROM produkty p
+                LEFT JOIN kategorie k ON p.id_kategorie = k.id
+                LEFT JOIN pohlavi poh ON p.id_pohlavi = poh.id
+                ORDER BY p.id DESC";
+        $stmt = $this->db->query($sql);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function getProductById(int $id): ?array {
         $sql = "SELECT p.*, k.nazev AS kategorie_nazev, poh.nazev AS pohlavi_nazev
                 FROM produkty p
@@ -43,11 +53,58 @@ class ProductModel {
         return $produkt ?: null;
     }
 
+    public function createProduct(array $data): int {
+        $sql = "INSERT INTO produkty (nazev, popis, cena, pocet, img, sleva, id_kategorie, id_pohlavi)
+                VALUES (:nazev, :popis, :cena, :pocet, :img, :sleva, :id_kategorie, :id_pohlavi)";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            ':nazev'        => $data['nazev'],
+            ':popis'        => $data['popis'],
+            ':cena'         => $data['cena'],
+            ':pocet'        => $data['pocet'],
+            ':img'          => $data['img'],
+            ':sleva'        => $data['sleva'],
+            ':id_kategorie' => $data['id_kategorie'],
+            ':id_pohlavi'   => $data['id_pohlavi']
+        ]);
+
+        return (int)$this->db->lastInsertId();
+    }
+
+    public function updateProduct(int $id, array $data): bool {
+        $sql = "UPDATE produkty
+                SET nazev = :nazev,
+                    popis = :popis,
+                    cena = :cena,
+                    pocet = :pocet,
+                    img = :img,
+                    sleva = :sleva,
+                    id_kategorie = :id_kategorie,
+                    id_pohlavi = :id_pohlavi
+                WHERE id = :id";
+        $stmt = $this->db->prepare($sql);
+        return $stmt->execute([
+            ':nazev'        => $data['nazev'],
+            ':popis'        => $data['popis'],
+            ':cena'         => $data['cena'],
+            ':pocet'        => $data['pocet'],
+            ':img'          => $data['img'],
+            ':sleva'        => $data['sleva'],
+            ':id_kategorie' => $data['id_kategorie'],
+            ':id_pohlavi'   => $data['id_pohlavi'],
+            ':id'           => $id
+        ]);
+    }
+
+    public function deleteProduct(int $id): bool {
+        $stmt = $this->db->prepare("DELETE FROM produkty WHERE id = ?");
+        return $stmt->execute([$id]);
+    }
+
     public function getFilteredProducts(array $filters = []): array {
         $sql = "SELECT * FROM produkty WHERE 1=1";
         $params = [];
 
-        // Filtrování podle kategorií
         if (!empty($filters['kategorie']) && is_array($filters['kategorie'])) {
             $placeholders = implode(',', array_fill(0, count($filters['kategorie']), '?'));
             $sql .= " AND id_kategorie IN ($placeholders)";
@@ -56,7 +113,6 @@ class ProductModel {
             }
         }
 
-        // Filtrování podle pohlaví
         if (!empty($filters['pohlavi']) && is_array($filters['pohlavi'])) {
             $placeholders = implode(',', array_fill(0, count($filters['pohlavi']), '?'));
             $sql .= " AND id_pohlavi IN ($placeholders)";
@@ -65,7 +121,6 @@ class ProductModel {
             }
         }
 
-        // Filtrování podle maximální ceny z posuvníku
         if (isset($filters['max_cena']) && $filters['max_cena'] !== '') {
             $sql .= " AND (cena * (1 - COALESCE(sleva, 0) / 100)) <= ?";
             $params[] = $filters['max_cena'];
@@ -73,27 +128,25 @@ class ProductModel {
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute($params);
-        return $stmt->fetchAll();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
     public function canUserReview(int $userId, int $productId): bool {
-    // 1. Zkontrolujeme, zda už uživatel tento produkt nerecenzoval
-    $stmtCheck = $this->db->prepare("SELECT COUNT(*) FROM recenze WHERE id_uzivatele = ? AND id_produktu = ?");
-    $stmtCheck->execute([$userId, $productId]);
-    if ($stmtCheck->fetchColumn() > 0) {
-        return false;
+        $stmtCheck = $this->db->prepare("SELECT COUNT(*) FROM recenze WHERE id_uzivatele = ? AND id_produktu = ?");
+        $stmtCheck->execute([$userId, $productId]);
+        if ($stmtCheck->fetchColumn() > 0) {
+            return false;
+        }
+
+        $sql = "SELECT COUNT(*) 
+                FROM objednavky o
+                JOIN polozky_objednavky po ON o.id = po.id_objednavky
+                WHERE o.id_uzivatele = ? 
+                  AND po.id_produktu = ? 
+                  AND o.id_stav != 5";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([$userId, $productId]);
+
+        return $stmt->fetchColumn() > 0;
     }
-
-    // 2. Zkontrolujeme, zda má uživatel dokončenou/nezrušenou objednávku s tímto produktem
-    // (id_stav != 5 znamená, že objednávka nebyla zrušena; případně můžeš dát id_stav = 4 pro 'Doručena')
-    $sql = "SELECT COUNT(*) 
-            FROM objednavky o
-            JOIN polozky_objednavky po ON o.id = po.id_objednavky
-            WHERE o.id_uzivatele = ? 
-              AND po.id_produktu = ? 
-              AND o.id_stav != 5";
-    $stmt = $this->db->prepare($sql);
-    $stmt->execute([$userId, $productId]);
-
-    return $stmt->fetchColumn() > 0;
-}
 }

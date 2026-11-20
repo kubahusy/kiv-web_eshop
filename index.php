@@ -23,7 +23,7 @@ switch ($page) {
         require_once ROOT_DIR . '/controllers/CartController.php';
         $cartController = new CartController($db);
         $cartController->handleRequest();
-    break;
+        break;
     case 'login':
         require_once ROOT_DIR . '/controllers/UserController.php';
         (new UserController($db))->login();
@@ -44,8 +44,24 @@ switch ($page) {
         require_once ROOT_DIR . '/controllers/UserController.php';
         (new UserController($db))->orders();
         break;
+    case 'dodavatel_produkty':
+        require_once ROOT_DIR . '/controllers/SupplierController.php';
+        (new SupplierController($db))->products();
+        break;
+    case 'dodavatel_produkt_form':
+        require_once ROOT_DIR . '/controllers/SupplierController.php';
+        (new SupplierController($db))->productForm();
+        break;
+    case 'dodavatel_objednavky':
+        require_once ROOT_DIR . '/controllers/SupplierController.php';
+        (new SupplierController($db))->orders();
+        break;
     case 'superadmin_uzivatele':
         require_once ROOT_DIR . '/controllers/SuperAdminController.php';
         (new SuperAdminController($db))->users();
+        break;
+    default:
+        $controller = new ProductController($db);
+        $controller->index();
         break;
 }
