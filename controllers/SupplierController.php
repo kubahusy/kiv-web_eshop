@@ -1,6 +1,10 @@
 <?php
-require_once ROOT_DIR . '/models/ProductModel.php';
-require_once ROOT_DIR . '/models/OrderModel.php';
+namespace App\Controllers;
+use PDO;
+use PDOException;
+use Exception;
+use App\Models\ProductModel;
+use App\Models\OrderModel;
 
 class SupplierController {
     private ProductModel $productModel;
@@ -53,7 +57,6 @@ class SupplierController {
 
         $finfo = finfo_open(FILEINFO_MIME_TYPE);
         $mime = finfo_file($finfo, $file['tmp_name']);
-        finfo_close($finfo);
 
         $allowedMimes = [
             'image/jpeg' => 'jpg',

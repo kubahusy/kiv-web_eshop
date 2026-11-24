@@ -4,7 +4,7 @@ $sleva = (int)($produkt['sleva'] ?? 0);
 $finalniCena = $sleva > 0 ? $cena * (1 - $sleva / 100) : $cena;
 $skladem = (int)$produkt['pocet'];
 
-// Spočítáme, kolik párů tohoto modelu už má uživatel v košíku
+// Počet párů v košíku
 $vKosiku = 0;
 if (!empty($_SESSION['kosik'])) {
     foreach ($_SESSION['kosik'] as $polozka) {
@@ -27,7 +27,7 @@ $currentUserId = isset($_SESSION['user']['id']) ? (int)$_SESSION['user']['id'] :
 
     <div class="card shadow-sm p-4 mb-5">
         <div class="row g-4 align-items-center">
-            <!-- Levý sloupec: Velká fotka -->
+            <!-- Levý sloupec: Fotka -->
             <div class="col-12 col-md-6 text-center">
                 <?php if ($produkt['img']): ?>
                     <img src="uploads/<?= htmlspecialchars($produkt['img']) ?>" 
@@ -123,7 +123,7 @@ $currentUserId = isset($_SESSION['user']['id']) ? (int)$_SESSION['user']['id'] :
         </div>
     </div>
 
-    <!-- Sekce: Recenze ověřených zákazníků -->
+    <!-- Recenze ověřených zákazníků -->
     <div id="recenze" class="mb-4">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <h3 class="h4 mb-0">Hodnocení a recenze zákazníků</h3>
@@ -158,7 +158,7 @@ $currentUserId = isset($_SESSION['user']['id']) ? (int)$_SESSION['user']['id'] :
 
                         <div class="mb-3">
                             <label for="komentar" class="form-label fw-bold">Vaše zkušenost s obuví:</label>
-                            <textarea class="form-control" id="komentar" name="komentar" rows="3" placeholder="Jak boty sedí, jak jsou pohodlné, kvalita zpracování..." required></textarea>
+                            <textarea class="form-control" id="komentar" name="komentar" rows="3" placeholder="Jak boty sedí, jak jsou pohodlné, kvalita zpracování..."></textarea>
                         </div>
 
                         <button type="submit" class="btn btn-primary">Odeslat recenzi</button>
@@ -209,7 +209,10 @@ $currentUserId = isset($_SESSION['user']['id']) ? (int)$_SESSION['user']['id'] :
                                 <small class="text-muted"><?= date('d. m. Y H:i', strtotime($rec['datum_a_cas'])) ?></small>
                             </div>
 
-                            <p class="card-text mb-3"><?= nl2br(htmlspecialchars($rec['komentar'])) ?></p>
+                            <?php if (!empty($rec['komentar'])): ?>
+                                <p class="card-text mb-3"><?= nl2br(htmlspecialchars($rec['komentar'])) ?></p>
+                            
+                            <?php endif; ?>
 
                            <!-- Lajk / Dislajk tlačítka -->
                             <div class="d-flex align-items-center justify-content-end gap-2 pt-2 border-top vote-box" data-review-id="<?= $recId ?>">

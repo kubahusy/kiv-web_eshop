@@ -192,7 +192,7 @@ if ($pocetProduktu === 1) {
     </div>
 </div>
 
-<!-- Modální okno pro výběr velikosti z katalogu -->
+<!-- Okno pro výběr velikosti z katalogu -->
 <div class="modal fade" id="quickAddModal" tabindex="-1" aria-labelledby="quickAddModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">

@@ -1,7 +1,12 @@
 <?php
-require_once ROOT_DIR . '/models/ProductModel.php';
-require_once ROOT_DIR . '/models/OrderModel.php';
-require_once ROOT_DIR . '/models/UserModel.php';
+namespace App\Controllers;
+
+use App\Models\ProductModel;
+use App\Models\OrderModel;
+use App\Models\UserModel;
+use Exception;
+
+use PDO;
 
 class CartController {
     private ProductModel $productModel;

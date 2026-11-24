@@ -1,4 +1,8 @@
 <?php
+namespace App\Models;
+
+use PDO;
+use Exception;
 class ReviewModel {
     private ?PDO $db;
 
@@ -60,7 +64,7 @@ class ReviewModel {
         return (int)$stmt->fetchColumn() > 0;
     }
 
-    public function addReview(int $productId, int $userId, int $hodnoceni, string $komentar): void {
+    public function addReview(int $productId, int $userId, int $hodnoceni, ?string $komentar): void {
         if (!$this->canUserReview($userId, $productId)) {
             throw new Exception('Recenzi můžete přidat pouze k zakoupenému produktu, a to maximálně jednou.');
         }
@@ -103,15 +107,21 @@ class ReviewModel {
     }
 
     public function getAllReviews(): array {
-        $sql = "SELECT r.*, u.uzivatelske_jmeno, p.nazev AS produkt_nazev
+        $sql = "SELECT r.*,
+                       u.uzivatelske_jmeno,
+                       p.nazev AS produkt_nazev,
+                       p.img AS produkt_img,
+                       COALESCE(SUM(CASE WHEN rh.hlas = 'like' THEN 1 ELSE 0 END), 0) AS likes,
+                       COALESCE(SUM(CASE WHEN rh.hlas = 'dislike' THEN 1 ELSE 0 END), 0) AS dislikes
                 FROM recenze r
                 JOIN uzivatele u ON r.id_uzivatele = u.id
                 JOIN produkty p ON r.id_produktu = p.id
+                LEFT JOIN recenze_hlasy rh ON r.id = rh.id_recenze
+                GROUP BY r.id, u.uzivatelske_jmeno, p.nazev, p.img
                 ORDER BY r.datum_a_cas DESC";
         $stmt = $this->db->query($sql);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
-
     public function deleteReview(int $reviewId): bool {
         $stmt = $this->db->prepare("DELETE FROM recenze WHERE id = ?");
         return $stmt->execute([$reviewId]);

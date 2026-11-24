@@ -1,4 +1,7 @@
 <?php
+namespace App\Models;
+
+use PDO;
 class UserModel {
     private ?PDO $db;
 
@@ -145,5 +148,23 @@ class UserModel {
         ]);
 
         return (int)$this->db->lastInsertId();
+    }
+    public function getUsersForAdmin(): array {
+        $sql = "SELECT u.id, u.uzivatelske_jmeno, u.jmeno, u.prijmeni, u.email, u.id_role, u.zadost_dodavatel, r.nazev AS role_nazev
+                FROM uzivatele u
+                JOIN role r ON u.id_role = r.id
+                ORDER BY u.zadost_dodavatel DESC, u.id_role DESC, u.id ASC";
+        $stmt = $this->db->query($sql);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function updateRoleAndClearRequest(int $userId, int $newRoleId): bool {
+        $stmt = $this->db->prepare("UPDATE uzivatele SET id_role = ?, zadost_dodavatel = 0 WHERE id = ?");
+        return $stmt->execute([$newRoleId, $userId]);
+    }
+
+    public function clearSupplierRequest(int $userId): bool {
+        $stmt = $this->db->prepare("UPDATE uzivatele SET zadost_dodavatel = 0 WHERE id = ?");
+        return $stmt->execute([$userId]);
     }
 }

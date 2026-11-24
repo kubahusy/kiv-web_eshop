@@ -1,5 +1,8 @@
 <?php
-require_once ROOT_DIR . '/models/UserModel.php';
+namespace App\Controllers;
+use PDO;
+use App\Models\UserModel;
+
 
 class SuperadminController {
     private UserModel $userModel;

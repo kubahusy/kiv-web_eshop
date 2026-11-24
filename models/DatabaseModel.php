@@ -1,4 +1,8 @@
 <?php
+namespace App\Models;
+
+use PDO;
+use PDOException;
 
 class DatabaseModel {
     private string $host = 'localhost';

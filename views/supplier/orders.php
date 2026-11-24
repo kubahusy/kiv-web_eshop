@@ -10,27 +10,29 @@ $badgeClasses = [
 
 <div class="container my-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-        <div class="d-flex align-items-center gap-3">
+        <div class="d-flex flex-wrap align-items-center gap-2">
             <h2 class="mb-0">Správa objednávek</h2>
             <span class="badge bg-info text-dark">Dodavatelská sekce</span>
         </div>
-        <span class="text-muted">Celkem objednávek: <?= count($objednavky) ?></span>
+        <span class="text-muted">Celkem objednávek: <strong><?= count($objednavky) ?></strong></span>
     </div>
 
     <?php if (empty($objednavky)): ?>
         <div class="alert alert-info">Zatím nebyly vytvořeny žádné objednávky.</div>
     <?php else: ?>
-        <div class="d-flex flex-column gap-3">
+        <div class="d-flex flex-column gap-4">
             <?php foreach ($objednavky as $obj): ?>
                 <?php $stavId = (int)$obj['id_stav']; ?>
                 <div class="card shadow-sm">
-                    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div class="card-header bg-white py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
                         <div>
-                            <span class="fw-bold fs-5 me-2">Objednávka #<?= (int)$obj['id'] ?></span>
-                            <span class="badge <?= $badgeClasses[$stavId] ?? 'bg-secondary' ?>">
-                                <?= htmlspecialchars($obj['stav_nazev']) ?>
-                            </span>
-                            <div class="text-muted small mt-1">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold fs-4">Objednávka #<?= (int)$obj['id'] ?></span>
+                                <span class="badge fs-6 <?= $badgeClasses[$stavId] ?? 'bg-secondary' ?>">
+                                    <?= htmlspecialchars($obj['stav_nazev']) ?>
+                                </span>
+                            </div>
+                            <div class="text-muted mt-1">
                                 Vytvořeno: <?= date('d. m. Y H:i', strtotime($obj['datum_a_cas'])) ?>
                                 <?php if (!empty($obj['uzivatelske_jmeno'])): ?>
                                     · Účet: <strong><?= htmlspecialchars($obj['uzivatelske_jmeno']) ?></strong>
@@ -43,8 +45,8 @@ $badgeClasses = [
                         <form method="POST" action="index.php?page=dodavatel_objednavky" class="d-flex align-items-center gap-2">
                             <input type="hidden" name="action" value="change_status">
                             <input type="hidden" name="order_id" value="<?= (int)$obj['id'] ?>">
-                            <label class="small fw-bold text-muted mb-0">Stav:</label>
-                            <select name="id_stav" class="form-select form-select-sm" style="width: 190px;" onchange="this.form.submit()">
+                            <label class="fw-bold text-muted mb-0">Stav:</label>
+                            <select name="id_stav" class="form-select" style="width: 210px;" onchange="this.form.submit()">
                                 <?php foreach ($stavy as $s): ?>
                                     <option value="<?= (int)$s['id'] ?>" <?= (int)$s['id'] === $stavId ? 'selected' : '' ?>>
                                         <?= htmlspecialchars($s['nazev']) ?>
@@ -54,47 +56,61 @@ $badgeClasses = [
                         </form>
                     </div>
 
-                    <div class="card-body">
-                        <div class="row g-3">
-                            <div class="col-md-4 border-end">
-                                <div class="small text-muted fw-bold text-uppercase mb-1">Doručovací údaje</div>
-                                <div class="fw-semibold"><?= htmlspecialchars($obj['jmeno'] . ' ' . $obj['prijmeni']) ?></div>
-                                <div class="small"><a href="mailto:<?= htmlspecialchars($obj['email']) ?>"><?= htmlspecialchars($obj['email']) ?></a></div>
-                                <div class="small text-muted mt-1"><?= htmlspecialchars($obj['adresa_doruceni']) ?></div>
+                    <div class="card-body p-4">
+                        <div class="row g-4">
+                            <div class="col-12 col-md-4 order-delivery-col pb-3 pb-md-0">
+                                <div class="small text-muted fw-bold text-uppercase mb-2">Doručovací údaje</div>
+                                <div class="fw-bold fs-5 mb-1"><?= htmlspecialchars($obj['jmeno'] . ' ' . $obj['prijmeni']) ?></div>
+                                <div class="mb-1"><a href="mailto:<?= htmlspecialchars($obj['email']) ?>" class="text-break"><?= htmlspecialchars($obj['email']) ?></a></div>
+                                <div class="text-muted"><?= htmlspecialchars($obj['adresa_doruceni']) ?></div>
                             </div>
 
-                            <div class="col-md-8">
+                            <div class="col-12 col-md-8">
                                 <div class="small text-muted fw-bold text-uppercase mb-2">Objednané položky</div>
                                 <div class="table-responsive">
-                                    <table class="table table-sm align-middle mb-0">
+                                    <table class="table align-middle mb-0">
                                         <tbody>
                                             <?php foreach ($obj['polozky'] as $pol): ?>
+                                                <?php
+                                                    $pocetKs = (int)$pol['pocet'];
+                                                    $cenaKus = (float)$pol['cena_za_kus'];
+                                                    $mezisoucet = $cenaKus * $pocetKs;
+                                                ?>
                                                 <tr>
-                                                    <td style="width: 44px;">
+                                                    <td style="width: 66px;" class="ps-0">
                                                         <?php if (!empty($pol['img'])): ?>
                                                             <a href="index.php?page=produkt&id=<?= (int)$pol['id_produktu'] ?>">
-                                                                <img src="uploads/<?= htmlspecialchars($pol['img']) ?>" alt="" class="rounded" style="width: 36px; height: 36px; object-fit: cover;">
+                                                                <img src="uploads/<?= htmlspecialchars($pol['img']) ?>" alt="" class="rounded border" style="width: 54px; height: 54px; object-fit: cover;">
                                                             </a>
                                                         <?php endif; ?>
                                                     </td>
                                                     <td>
-                                                        <a href="index.php?page=produkt&id=<?= (int)$pol['id_produktu'] ?>" class="fw-bold text-decoration-none text-dark">
-                                                            <?= htmlspecialchars($pol['nazev']) ?>
-                                                        </a>
-                                                        <span class="badge bg-light text-dark border ms-1">EU <?= htmlspecialchars((string)$pol['velikost']) ?></span>
+                                                        <div class="d-flex flex-wrap align-items-center gap-2">
+                                                            <a href="index.php?page=produkt&id=<?= (int)$pol['id_produktu'] ?>" class="fw-bold fs-6 text-decoration-none text-dark">
+                                                                <?= htmlspecialchars($pol['nazev']) ?>
+                                                            </a>
+                                                            <span class="badge bg-light text-dark border">EU <?= htmlspecialchars((string)$pol['velikost']) ?></span>
+                                                        </div>
+                                                        <div class="d-flex justify-content-between align-items-center mt-1 d-md-none small">
+                                                            <span class="text-muted text-nowrap"><?= $pocetKs ?> × <?= number_format($cenaKus, 0, ',', ' ') ?> Kč</span>
+                                                            <span class="fw-bold text-nowrap"><?= number_format($mezisoucet, 0, ',', ' ') ?> Kč</span>
+                                                        </div>
                                                     </td>
-                                                    <td class="text-end"><?= (int)$pol['pocet'] ?> × <?= number_format((float)$pol['cena_za_kus'], 0, ',', ' ') ?> Kč</td>
-                                                    <td class="text-end fw-bold"><?= number_format((float)$pol['cena_za_kus'] * (int)$pol['pocet'], 0, ',', ' ') ?> Kč</td>
+                                                    <td class="text-end text-muted text-nowrap d-none d-md-table-cell">
+                                                        <?= $pocetKs ?> × <?= number_format($cenaKus, 0, ',', ' ') ?> Kč
+                                                    </td>
+                                                    <td class="text-end fw-bold fs-6 text-nowrap pe-0 d-none d-md-table-cell">
+                                                        <?= number_format($mezisoucet, 0, ',', ' ') ?> Kč
+                                                    </td>
                                                 </tr>
                                             <?php endforeach; ?>
                                         </tbody>
-                                        <tfoot>
-                                            <tr>
-                                                <td colspan="3" class="text-end fw-bold">Celkem k úhradě:</td>
-                                                <td class="text-end fw-bold text-primary fs-6"><?= number_format((float)$obj['celkova_cena'], 0, ',', ' ') ?> Kč</td>
-                                            </tr>
-                                        </tfoot>
                                     </table>
+                                </div>
+
+                                <div class="d-flex justify-content-end align-items-center gap-3 pt-3 mt-2 border-top">
+                                    <span class="fw-bold fs-6">Celkem k úhradě:</span>
+                                    <span class="fw-bold text-primary fs-4 text-nowrap"><?= number_format((float)$obj['celkova_cena'], 0, ',', ' ') ?> Kč</span>
                                 </div>
                             </div>
                         </div>

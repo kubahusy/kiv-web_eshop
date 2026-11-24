@@ -1,19 +1,20 @@
 <?php
-require_once ROOT_DIR . '/models/ReviewModel.php';
-require_once ROOT_DIR . '/models/UserModel.php';
+namespace App\Controllers;
+
+use PDO;
+use App\Models\ReviewModel;
+use App\Models\UserModel;
 
 class AdminController {
     private ReviewModel $reviewModel;
     private UserModel $userModel;
-    private PDO $db;
 
     public function __construct(?PDO $db) {
-        $this->db = $db;
         $this->reviewModel = new ReviewModel($db);
         $this->userModel = new UserModel($db);
     }
 
-    public function render(string $viewName, array $data = []) {
+    public function render(string $viewName, array $data = []): void {
         extract($data);
         include ROOT_DIR . '/views/layouts/header.php';
         include ROOT_DIR . '/views/' . $viewName . '.php';
@@ -42,22 +43,8 @@ class AdminController {
             exit;
         }
 
-        $sql = "SELECT r.*,
-                       u.uzivatelske_jmeno,
-                       p.nazev AS produkt_nazev,
-                       p.img AS produkt_img,
-                       COALESCE(SUM(CASE WHEN rh.hlas = 'like' THEN 1 ELSE 0 END), 0) AS likes,
-                       COALESCE(SUM(CASE WHEN rh.hlas = 'dislike' THEN 1 ELSE 0 END), 0) AS dislikes
-                FROM recenze r
-                JOIN uzivatele u ON r.id_uzivatele = u.id
-                JOIN produkty p ON r.id_produktu = p.id
-                LEFT JOIN recenze_hlasy rh ON r.id = rh.id_recenze
-                GROUP BY r.id, u.uzivatelske_jmeno, p.nazev, p.img
-                ORDER BY r.datum_a_cas DESC";
-        $recenze = $this->db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
-
         $this->render('admin/reviews', [
-            'recenze' => $recenze
+            'recenze' => $this->reviewModel->getAllReviews()
         ]);
     }
 
@@ -78,18 +65,15 @@ class AdminController {
                 }
 
                 if ($action === 'approve_supplier') {
-                    $stmt = $this->db->prepare("UPDATE uzivatele SET id_role = 3, zadost_dodavatel = 0 WHERE id = ?");
-                    $stmt->execute([$targetUserId]);
+                    $this->userModel->updateRoleAndClearRequest($targetUserId, 3);
                     $_SESSION['flash_success'] = "Žádost schválena: uživatel „{$targetUser['uzivatelske_jmeno']}“ je nyní dodavatelem.";
                 } elseif ($action === 'reject_supplier') {
-                    $stmt = $this->db->prepare("UPDATE uzivatele SET zadost_dodavatel = 0 WHERE id = ?");
-                    $stmt->execute([$targetUserId]);
+                    $this->userModel->clearSupplierRequest($targetUserId);
                     $_SESSION['flash_success'] = "Žádost uživatele „{$targetUser['uzivatelske_jmeno']}“ byla zamítnuta.";
                 } elseif ($action === 'change_role') {
                     $newRoleId = (int)($_POST['id_role'] ?? 0);
                     if (in_array($newRoleId, [2, 3], true)) {
-                        $stmt = $this->db->prepare("UPDATE uzivatele SET id_role = ?, zadost_dodavatel = 0 WHERE id = ?");
-                        $stmt->execute([$newRoleId, $targetUserId]);
+                        $this->userModel->updateRoleAndClearRequest($targetUserId, $newRoleId);
                         $_SESSION['flash_success'] = "Role uživatele „{$targetUser['uzivatelske_jmeno']}“ byla změněna.";
                     }
                 } elseif ($action === 'delete_user') {
@@ -102,14 +86,8 @@ class AdminController {
             exit;
         }
 
-        $sql = "SELECT u.id, u.uzivatelske_jmeno, u.jmeno, u.prijmeni, u.email, u.id_role, u.zadost_dodavatel, r.nazev AS role_nazev
-                FROM uzivatele u
-                JOIN role r ON u.id_role = r.id
-                ORDER BY u.zadost_dodavatel DESC, u.id_role DESC, u.id ASC";
-        $uzivatele = $this->db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
-
         $this->render('admin/users', [
-            'uzivatele' => $uzivatele
+            'uzivatele' => $this->userModel->getUsersForAdmin()
         ]);
     }
 }

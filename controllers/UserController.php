@@ -1,7 +1,9 @@
 <?php
-require_once ROOT_DIR . '/models/UserModel.php';
-require_once ROOT_DIR . '/models/OrderModel.php';
-require_once ROOT_DIR . '/models/ReviewModel.php';
+namespace App\Controllers;
+use PDO;
+use App\Models\UserModel;
+use App\Models\OrderModel;
+use App\Models\ReviewModel;
 
 class UserController {
     private UserModel $userModel;

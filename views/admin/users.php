@@ -9,7 +9,7 @@ $roleBadges = [
 
 <div class="container my-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-        <div class="d-flex align-items-center gap-3">
+        <div class="d-flex flex-wrap align-items-center gap-2">
             <h2 class="mb-0">Správa zákazníků a dodavatelů</h2>
             <span class="badge bg-primary">Administrátorská sekce</span>
         </div>
@@ -17,7 +17,7 @@ $roleBadges = [
 
     <div class="card shadow-sm">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle mb-0 mobile-cards-table">
                 <thead class="table-dark">
                     <tr>
                         <th>ID</th>
@@ -36,21 +36,27 @@ $roleBadges = [
                             $muzeUpravit = in_array($uRole, [2, 3], true);
                         ?>
                         <tr class="<?= $cekaNaSchvaleni ? 'table-warning' : '' ?>">
-                            <td class="text-muted">#<?= (int)$u['id'] ?></td>
-                            <td>
+                            <td class="text-muted">
+                                <span class="me-2">#<?= (int)$u['id'] ?></span>
+                                <strong class="text-dark d-md-none"><?= htmlspecialchars($u['uzivatelske_jmeno']) ?></strong>
+                                <?php if ($cekaNaSchvaleni): ?>
+                                    <span class="badge bg-warning text-dark border border-dark-subtle ms-1 d-md-none">Žádá o dodavatele</span>
+                                <?php endif; ?>
+                            </td>
+                            <td class="d-none d-md-table-cell" data-label="Uživatel">
                                 <strong><?= htmlspecialchars($u['uzivatelske_jmeno']) ?></strong>
                                 <?php if ($cekaNaSchvaleni): ?>
                                     <div><span class="badge bg-warning text-dark border border-dark-subtle">Žádá o roli dodavatele</span></div>
                                 <?php endif; ?>
                             </td>
-                            <td><?= htmlspecialchars($u['jmeno'] . ' ' . $u['prijmeni']) ?></td>
-                            <td><a href="mailto:<?= htmlspecialchars($u['email']) ?>"><?= htmlspecialchars($u['email']) ?></a></td>
-                            <td>
+                            <td data-label="Jméno"><?= htmlspecialchars($u['jmeno'] . ' ' . $u['prijmeni']) ?></td>
+                            <td data-label="E-mail"><a href="mailto:<?= htmlspecialchars($u['email']) ?>" class="text-break"><?= htmlspecialchars($u['email']) ?></a></td>
+                            <td data-label="Role">
                                 <?php if ($muzeUpravit): ?>
                                     <form method="POST" action="index.php?page=admin_uzivatele" class="d-inline-block">
                                         <input type="hidden" name="action" value="change_role">
                                         <input type="hidden" name="user_id" value="<?= (int)$u['id'] ?>">
-                                        <select name="id_role" class="form-select form-select-sm" style="width: 150px;" onchange="this.form.submit()">
+                                        <select name="id_role" class="form-select form-select-sm" style="width: 145px;" onchange="this.form.submit()">
                                             <option value="2" <?= $uRole === 2 ? 'selected' : '' ?>>Zákazník</option>
                                             <option value="3" <?= $uRole === 3 ? 'selected' : '' ?>>Dodavatel</option>
                                         </select>

@@ -1,6 +1,6 @@
 <div class="container my-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-        <div class="d-flex align-items-center gap-3">
+        <div class="d-flex flex-wrap align-items-center gap-2">
             <h2 class="mb-0">Správa produktů</h2>
             <span class="badge bg-info text-dark">Dodavatelská sekce</span>
         </div>
@@ -14,7 +14,7 @@
     <?php else: ?>
         <div class="card shadow-sm">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 mobile-cards-table">
                     <thead class="table-dark">
                         <tr>
                             <th style="width: 70px;">Foto</th>
@@ -36,13 +36,23 @@
                             ?>
                             <tr>
                                 <td>
-                                    <?php if (!empty($p['img'])): ?>
-                                        <a href="index.php?page=produkt&id=<?= (int)$p['id'] ?>">
-                                            <img src="uploads/<?= htmlspecialchars($p['img']) ?>" alt="" class="rounded border" style="width: 54px; height: 54px; object-fit: cover;">
-                                        </a>
-                                    <?php endif; ?>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <?php if (!empty($p['img'])): ?>
+                                            <a href="index.php?page=produkt&id=<?= (int)$p['id'] ?>" class="flex-shrink-0">
+                                                <img src="uploads/<?= htmlspecialchars($p['img']) ?>" alt="" class="rounded border" style="width: 54px; height: 54px; object-fit: cover;">
+                                            </a>
+                                        <?php endif; ?>
+                                        <div class="d-md-none" style="min-width: 0; max-width: 210px;">
+                                            <a href="index.php?page=produkt&id=<?= (int)$p['id'] ?>" class="fw-bold text-decoration-none text-dark d-block text-truncate">
+                                                <?= htmlspecialchars($p['nazev']) ?>
+                                            </a>
+                                            <div class="text-muted small text-truncate">
+                                                <?= strip_tags(str_replace(['</p>', '</li>', '<br>', '<br/>'], ' ', $p['popis'] ?? ''), '<b><strong><i><em><u><s>') ?>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </td>
-                                <td>
+                                <td class="d-none d-md-table-cell" data-label="Produkt">
                                     <a href="index.php?page=produkt&id=<?= (int)$p['id'] ?>" class="fw-bold text-decoration-none text-dark">
                                         <?= htmlspecialchars($p['nazev']) ?>
                                     </a>
@@ -50,20 +60,24 @@
                                         <?= strip_tags(str_replace(['</p>', '</li>', '<br>', '<br/>'], ' ', $p['popis'] ?? ''), '<b><strong><i><em><u><s>') ?>
                                     </div>
                                 </td>
-                                <td>
-                                    <span class="badge bg-secondary"><?= htmlspecialchars($p['kategorie_nazev'] ?? '') ?></span>
-                                    <span class="badge bg-light text-dark border"><?= htmlspecialchars($p['pohlavi_nazev'] ?? '') ?></span>
+                                <td data-label="Kategorie">
+                                    <div>
+                                        <span class="badge bg-secondary"><?= htmlspecialchars($p['kategorie_nazev'] ?? '') ?></span>
+                                        <span class="badge bg-light text-dark border"><?= htmlspecialchars($p['pohlavi_nazev'] ?? '') ?></span>
+                                    </div>
                                 </td>
-                                <td>
-                                    <?php if ($sleva > 0): ?>
-                                        <span class="fw-bold text-danger"><?= number_format($poSleve, 0, ',', ' ') ?> Kč</span>
-                                        <span class="badge bg-danger ms-1">-<?= $sleva ?>%</span>
-                                        <div class="text-muted text-decoration-line-through small"><?= number_format($cena, 0, ',', ' ') ?> Kč</div>
-                                    <?php else: ?>
-                                        <span class="fw-bold"><?= number_format($cena, 0, ',', ' ') ?> Kč</span>
-                                    <?php endif; ?>
+                                <td data-label="Cena">
+                                    <div>
+                                        <?php if ($sleva > 0): ?>
+                                            <span class="fw-bold text-danger"><?= number_format($poSleve, 0, ',', ' ') ?> Kč</span>
+                                            <span class="badge bg-danger ms-1">-<?= $sleva ?>%</span>
+                                            <div class="text-muted text-decoration-line-through small"><?= number_format($cena, 0, ',', ' ') ?> Kč</div>
+                                        <?php else: ?>
+                                            <span class="fw-bold"><?= number_format($cena, 0, ',', ' ') ?> Kč</span>
+                                        <?php endif; ?>
+                                    </div>
                                 </td>
-                                <td>
+                                <td data-label="Sklad">
                                     <?php if ($sklad === 0): ?>
                                         <span class="badge bg-danger">Vyprodáno (0 ks)</span>
                                     <?php elseif ($sklad <= 3): ?>
@@ -72,7 +86,7 @@
                                         <span class="badge bg-success"><?= $sklad ?> ks</span>
                                     <?php endif; ?>
                                 </td>
-                                <td>
+                                <td data-label="Objednáno">
                                     <span class="badge bg-light text-dark border"><?= (int)($p['prodano_ks'] ?? 0) ?> ks</span>
                                 </td>
                                 <td class="text-end">

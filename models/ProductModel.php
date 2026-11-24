@@ -1,4 +1,7 @@
 <?php
+namespace App\Models;
+
+use PDO;
 class ProductModel {
     private ?PDO $db;
 
@@ -135,24 +138,5 @@ class ProductModel {
         $stmt = $this->db->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
-
-    public function canUserReview(int $userId, int $productId): bool {
-        $stmtCheck = $this->db->prepare("SELECT COUNT(*) FROM recenze WHERE id_uzivatele = ? AND id_produktu = ?");
-        $stmtCheck->execute([$userId, $productId]);
-        if ($stmtCheck->fetchColumn() > 0) {
-            return false;
-        }
-
-        $sql = "SELECT COUNT(*) 
-                FROM objednavky o
-                JOIN polozky_objednavky po ON o.id = po.id_objednavky
-                WHERE o.id_uzivatele = ? 
-                  AND po.id_produktu = ? 
-                  AND o.id_stav != 5";
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute([$userId, $productId]);
-
-        return $stmt->fetchColumn() > 0;
     }
 }

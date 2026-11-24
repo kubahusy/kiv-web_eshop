@@ -1,6 +1,9 @@
 <?php
-require_once ROOT_DIR . '/models/ProductModel.php';
-require_once ROOT_DIR . '/models/ReviewModel.php';
+namespace App\Controllers;
+use PDO;
+use Exception;
+use App\Models\ProductModel;
+use App\Models\ReviewModel;
 
 class ProductController {
     private ProductModel $productModel;
@@ -82,15 +85,10 @@ class ProductController {
 
         $hodnoceni = (int)($_POST['hodnoceni'] ?? 0);
         $komentar = trim($_POST['komentar'] ?? '');
+        $komentar = ($komentar !== '') ? $komentar : null;
 
         if ($hodnoceni < 1 || $hodnoceni > 5) {
             $_SESSION['flash_error'] = 'Vyberte prosím hodnocení od 1 do 5 hvězdiček.';
-            header("Location: index.php?page=produkt&id={$productId}#recenze");
-            exit;
-        }
-
-        if ($komentar === '' || mb_strlen($komentar) < 5) {
-            $_SESSION['flash_error'] = 'Napište prosím slovní hodnocení (alespoň 5 znaků).';
             header("Location: index.php?page=produkt&id={$productId}#recenze");
             exit;
         }

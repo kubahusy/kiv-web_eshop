@@ -35,21 +35,21 @@
             <div class="mb-3">
                 <label class="form-label fw-bold">Doručovací adresa <span class="text-muted fw-normal">(volitelné)</span></label>
                 <div class="row g-2 mb-2">
-                    <div class="col-8">
+                    <div class="col-12 col-sm-8">
                         <input type="text" class="form-control" name="ulice" placeholder="Ulice" 
                                value="<?= htmlspecialchars($old['ulice'] ?? '') ?>">
                     </div>
-                    <div class="col-4">
+                    <div class="col-12 col-sm-4">
                         <input type="text" class="form-control" name="cp" placeholder="Č.p. / orient." 
                                value="<?= htmlspecialchars($old['cp'] ?? '') ?>">
                     </div>
                 </div>
                 <div class="row g-2">
-                    <div class="col-8">
+                    <div class="col-12 col-sm-8">
                         <input type="text" class="form-control" name="mesto" placeholder="Město / obec" 
                                value="<?= htmlspecialchars($old['mesto'] ?? '') ?>">
                     </div>
-                    <div class="col-4">
+                    <div class="col-12 col-sm-4">
                         <input type="text" class="form-control" name="psc" placeholder="PSČ (např. 301 00)" 
                                maxlength="6" value="<?= htmlspecialchars($old['psc'] ?? '') ?>">
                     </div>

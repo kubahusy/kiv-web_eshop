@@ -33,7 +33,7 @@
 
                     <div class="card-body">
                         <div class="table-responsive">
-                            <table class="table table-sm align-middle mb-3">
+                            <table class="table table-sm align-middle mb-3 mobile-cards-table">
                                 <thead>
                                     <tr>
                                         <th>Produkt</th>
@@ -53,16 +53,16 @@
                                             <td>
                                                 <div class="d-flex align-items-center gap-2">
                                                     <?php if ($pol['img']): ?>
-                                                        <img src="uploads/<?= htmlspecialchars($pol['img']) ?>" alt="" style="width: 45px; height: 45px; object-fit: cover;" class="rounded">
+                                                        <img src="uploads/<?= htmlspecialchars($pol['img']) ?>" alt="" style="width: 45px; height: 45px; object-fit: cover;" class="rounded flex-shrink-0">
                                                     <?php endif; ?>
                                                     <a href="index.php?page=produkt&id=<?= $pid ?>" class="text-decoration-none fw-semibold text-dark">
                                                         <?= htmlspecialchars($pol['nazev']) ?>
                                                     </a>
                                                 </div>
                                             </td>
-                                            <td><?= htmlspecialchars((string)$pol['velikost']) ?></td>
-                                            <td><?= (int)$pol['pocet'] ?> ks</td>
-                                            <td class="text-end">
+                                            <td data-label="Velikost">EU <?= htmlspecialchars((string)$pol['velikost']) ?></td>
+                                            <td data-label="Počet"><?= (int)$pol['pocet'] ?> ks</td>
+                                            <td data-label="Cena celkem" class="text-end fw-semibold">
                                                 <?= number_format((float)$pol['cena_za_kus'] * (int)$pol['pocet'], 0, ',', ' ') ?> Kč
                                             </td>
                                             <td class="text-end">
@@ -84,7 +84,7 @@
                             </table>
                         </div>
 
-                        <div class="d-flex flex-wrap justify-content-between align-items-center pt-2 border-top">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
                             <div class="text-muted small">
                                 <strong>Doručovací adresa:</strong> <?= htmlspecialchars($obj['adresa_doruceni']) ?>
                             </div>

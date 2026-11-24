@@ -29,9 +29,9 @@
         <div class="row g-4">
             <!-- Levý sloupec: Položky v košíku -->
             <div class="col-12 col-lg-8">
-                <div class="card shadow-sm p-3">
+                <div class="card shadow-sm p-2 p-md-3">
                     <div class="table-responsive">
-                        <table class="table align-middle mb-0">
+                        <table class="table align-middle mb-0 mobile-cards-table">
                             <thead>
                                 <tr>
                                     <th>Produkt</th>
@@ -42,12 +42,12 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php foreach ($polozky as $item): ?>
+                                <?php foreach ($polozky as$item): ?>
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center gap-3">
                                                 <?php if ($item['img']): ?>
-                                                    <img src="uploads/<?= htmlspecialchars($item['img']) ?>" alt="" style="width: 60px; height: 60px; object-fit: cover;" class="rounded">
+                                                    <img src="uploads/<?= htmlspecialchars($item['img']) ?>" alt="" style="width: 60px; height: 60px; object-fit: cover;" class="rounded flex-shrink-0">
                                                 <?php endif; ?>
                                                 <div>
                                                     <a href="index.php?page=produkt&id=<?= $item['id_produktu'] ?>" class="fw-bold text-decoration-none text-dark">
@@ -57,12 +57,12 @@
                                                 </div>
                                             </div>
                                         </td>
-                                        <td>
-                                            <form method="POST" action="index.php?page=kosik&action=upravit">
+                                        <td data-label="Velikost (EU)">
+                                            <form method="POST" action="index.php?page=kosik&action=upravit" class="d-inline-block">
                                                 <input type="hidden" name="key" value="<?= htmlspecialchars($item['key']) ?>">
                                                 <input type="hidden" name="pocet" value="<?= $item['pocet'] ?>">
-                                                <select name="velikost" class="form-select form-select-sm" onchange="this.form.submit()">
-                                                    <?php foreach ($item['dostupneVelikosti'] as $vel): ?>
+                                                <select name="velikost" class="form-select form-select-sm" style="min-width: 85px;" onchange="this.form.submit()">
+                                                    <?php foreach ($item['dostupneVelikosti'] as$vel): ?>
                                                         <option value="<?= $vel ?>" <?= (float)$vel === (float)$item['velikost'] ? 'selected' : '' ?>>
                                                             <?= $vel ?>
                                                         </option>
@@ -70,21 +70,22 @@
                                                 </select>
                                             </form>
                                         </td>
-                                        <td>
-                                            <form method="POST" action="index.php?page=kosik&action=upravit">
+                                        <td data-label="Počet párů">
+                                            <form method="POST" action="index.php?page=kosik&action=upravit" class="d-inline-block">
                                                 <input type="hidden" name="key" value="<?= htmlspecialchars($item['key']) ?>">
                                                 <input type="hidden" name="velikost" value="<?= $item['velikost'] ?>">
-                                                <input type="number" name="pocet" class="form-control form-control-sm" 
+                                                <input type="number" name="pocet" class="form-control form-control-sm" style="width: 85px;"
                                                        value="<?= $item['pocet'] ?>" min="1" max="<?= $item['skladem'] ?>" 
                                                        onchange="this.form.submit()">
                                             </form>
                                         </td>
-                                        <td class="text-end fw-bold">
+                                        <td data-label="Mezisoučet" class="text-end fw-bold">
                                             <?= number_format($item['mezisoucet'], 0, ',', ' ') ?> Kč
                                         </td>
                                         <td class="text-end">
                                             <a href="index.php?page=kosik&action=smazat&key=<?= urlencode($item['key']) ?>" class="btn btn-sm btn-outline-danger" title="Odebrat">
-                                                &times;
+                                                <span class="d-md-none">Odebrat z košíku</span>
+                                                <span class="d-none d-md-inline">&times;</span>
                                             </a>
                                         </td>
                                     </tr>
@@ -106,7 +107,7 @@
                         </div>
                     <?php endif; ?>
 
-                    <?php $user = $_SESSION['user'] ?? []; ?>
+                    <?php $user =$_SESSION['user'] ?? []; ?>
 
                     <form method="POST" action="index.php?page=kosik&action=odeslat">
                         <div class="mb-2">
@@ -128,21 +129,21 @@
                         <div class="mb-3">
                             <label class="form-label small fw-bold">Adresa doručení *</label>
                             <div class="row g-2 mb-2">
-                                <div class="col-8">
+                                <div class="col-12 col-sm-8">
                                     <input type="text" class="form-control" name="ulice" placeholder="Ulice" 
                                            value="<?= htmlspecialchars($adresaParts['ulice'] ?? '') ?>" required>
                                 </div>
-                                <div class="col-4">
+                                <div class="col-12 col-sm-4">
                                     <input type="text" class="form-control" name="cp" placeholder="Č.p." 
                                            value="<?= htmlspecialchars($adresaParts['cp'] ?? '') ?>" required>
                                 </div>
                             </div>
                             <div class="row g-2">
-                                <div class="col-7">
+                                <div class="col-12 col-sm-7">
                                     <input type="text" class="form-control" name="mesto" placeholder="Město" 
                                            value="<?= htmlspecialchars($adresaParts['mesto'] ?? '') ?>" required>
                                 </div>
-                                <div class="col-5">
+                                <div class="col-12 col-sm-5">
                                     <input type="text" class="form-control" name="psc" placeholder="PSČ" 
                                            maxlength="6" value="<?= htmlspecialchars($adresaParts['psc'] ?? '') ?>" required>
                                 </div>

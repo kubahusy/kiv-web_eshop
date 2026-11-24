@@ -1,6 +1,6 @@
 <div class="container my-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-        <div class="d-flex align-items-center gap-3">
+        <div class="d-flex flex-wrap align-items-center gap-2">
             <h2 class="mb-0">Moderování recenzí</h2>
             <span class="badge bg-primary">Administrátorská sekce</span>
         </div>
@@ -12,7 +12,7 @@
     <?php else: ?>
         <div class="card shadow-sm">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 mobile-cards-table">
                     <thead class="table-dark">
                         <tr>
                             <th>Produkt</th>
@@ -29,28 +29,35 @@
                             <?php $hvezdy = (int)$rec['hodnoceni']; ?>
                             <tr>
                                 <td>
+                                    <a href="index.php?page=produkt&id=<?= (int)$rec['id_produktu'] ?>#recenze-<?= (int)$rec['id'] ?>" class="fw-semibold text-decoration-none text-dark">
                                     <div class="d-flex align-items-center gap-2">
                                         <?php if (!empty($rec['produkt_img'])): ?>
-                                            <img src="uploads/<?= htmlspecialchars($rec['produkt_img']) ?>" alt="" class="rounded border" style="width: 42px; height: 42px; object-fit: cover;">
+                                            <img src="uploads/<?= htmlspecialchars($rec['produkt_img']) ?>" alt="" class="rounded border flex-shrink-0" style="width: 42px; height: 42px; object-fit: cover;">
                                         <?php endif; ?>
-                                        <a href="index.php?page=produkt&id=<?= (int)$rec['id_produktu'] ?>#recenze-<?= (int)$rec['id'] ?>" class="fw-semibold text-decoration-none text-dark">
                                             <?= htmlspecialchars($rec['produkt_nazev']) ?>
-                                        </a>
+                                        
                                     </div>
+                                    </a>
                                 </td>
-                                <td><strong><?= htmlspecialchars($rec['uzivatelske_jmeno']) ?></strong></td>
-                                <td class="text-warning text-nowrap">
+                                <td data-label="Autor"><strong><?= htmlspecialchars($rec['uzivatelske_jmeno']) ?></strong></td>
+                                <td data-label="Hodnocení" class="text-warning text-nowrap">
                                     <?= str_repeat('★', $hvezdy) ?><span class="text-muted opacity-25"><?= str_repeat('★', 5 - $hvezdy) ?></span>
                                 </td>
-                                <td style="max-width: 340px;">
-                                    <div class="small"><?= nl2br(htmlspecialchars($rec['komentar'])) ?></div>
+                                <td data-label="Komentář" style="max-width: 340px;">
+                                    <?php if (!empty($rec['komentar'])): ?>
+                                        <div class="small"><?= nl2br(htmlspecialchars($rec['komentar'])) ?></div>
+                                    <?php else: ?>
+                                        <span class="text-muted small fst-italic">Bez komentáře</span>
+                                    <?php endif; ?>
                                 </td>
-                                <td class="text-nowrap small">
-                                    <span class="text-success fw-semibold">👍 <?= (int)$rec['likes'] ?></span>
-                                    <span class="text-muted mx-1">/</span>
-                                    <span class="text-danger fw-semibold">👎 <?= (int)$rec['dislikes'] ?></span>
+                                <td data-label="Hlasy" class="text-nowrap small">
+                                    <div>
+                                        <span class="text-success fw-semibold">👍 <?= (int)$rec['likes'] ?></span>
+                                        <span class="text-muted mx-1">/</span>
+                                        <span class="text-danger fw-semibold">👎 <?= (int)$rec['dislikes'] ?></span>
+                                    </div>
                                 </td>
-                                <td class="small text-muted text-nowrap">
+                                <td data-label="Datum" class="small text-muted text-nowrap">
                                     <?= date('d. m. Y H:i', strtotime($rec['datum_a_cas'])) ?>
                                 </td>
                                 <td class="text-end">
