@@ -1,7 +1,8 @@
 <div class="container my-4">
+    <!-- Hlavička stránky -->
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div class="d-flex flex-wrap align-items-center gap-2">
-            <h2 class="mb-0">Správa uživatelů</h2>
+            <h1 class="h2 mb-0">Správa uživatelů</h1>
             <span class="badge bg-danger">Superadmin panel</span>
         </div>
         <button class="btn btn-success" type="button" data-bs-toggle="collapse" data-bs-target="#addUserCollapse" aria-expanded="<?= $openAddForm ? 'true' : 'false' ?>">
@@ -9,21 +10,22 @@
         </button>
     </div>
 
+    <!-- Notifikační hlášky -->
     <?php if (!empty($success)): ?>
         <div class="alert alert-success alert-dismissible fade show">
             <?= htmlspecialchars($success) ?>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Zavřít"></button>
         </div>
     <?php endif; ?>
 
     <?php if (!empty($error)): ?>
         <div class="alert alert-danger alert-dismissible fade show">
             <?= htmlspecialchars($error) ?>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Zavřít"></button>
         </div>
     <?php endif; ?>
 
-    <!-- Rozbalovací formulář pro přidání nového uživatele -->
+    <!-- Rozbalovací formulář pro vytvoření nového uživatele -->
     <div class="collapse <?= $openAddForm ? 'show' : '' ?> mb-4" id="addUserCollapse">
         <div class="card shadow-sm border-success">
             <div class="card-header bg-success text-white fw-bold">
@@ -35,18 +37,18 @@
 
                     <div class="row g-3 mb-3">
                         <div class="col-12 col-md-4">
-                            <label class="form-label fw-bold small">Uživatelské jméno *</label>
-                            <input type="text" class="form-control" name="uzivatelske_jmeno" 
+                            <label for="sa_username" class="form-label fw-bold small">Uživatelské jméno *</label>
+                            <input type="text" id="sa_username" class="form-control" name="uzivatelske_jmeno" 
                                    value="<?= htmlspecialchars($old['uzivatelske_jmeno'] ?? '') ?>" required>
                         </div>
                         <div class="col-12 col-md-4">
-                            <label class="form-label fw-bold small">E-mail *</label>
-                            <input type="email" class="form-control" name="email" 
+                            <label for="sa_email" class="form-label fw-bold small">E-mail *</label>
+                            <input type="email" id="sa_email" class="form-control" name="email" 
                                    value="<?= htmlspecialchars($old['email'] ?? '') ?>" required>
                         </div>
                         <div class="col-12 col-md-4">
-                            <label class="form-label fw-bold small">Role *</label>
-                            <select name="id_role" class="form-select">
+                            <label for="sa_role" class="form-label fw-bold small">Role *</label>
+                            <select id="sa_role" name="id_role" class="form-select">
                                 <?php foreach ($roleSeznam as $r): ?>
                                     <option value="<?= (int)$r['id'] ?>" <?= (int)$r['id'] === (int)($old['id_role'] ?? 2) ? 'selected' : '' ?>>
                                         <?= htmlspecialchars($r['nazev']) ?>
@@ -58,18 +60,18 @@
 
                     <div class="row g-3 mb-3">
                         <div class="col-12 col-md-4">
-                            <label class="form-label fw-bold small">Jméno *</label>
-                            <input type="text" class="form-control" name="jmeno" 
+                            <label for="sa_jmeno" class="form-label fw-bold small">Jméno *</label>
+                            <input type="text" id="sa_jmeno" class="form-control" name="jmeno" 
                                    value="<?= htmlspecialchars($old['jmeno'] ?? '') ?>" required>
                         </div>
                         <div class="col-12 col-md-4">
-                            <label class="form-label fw-bold small">Příjmení *</label>
-                            <input type="text" class="form-control" name="prijmeni" 
+                            <label for="sa_prijmeni" class="form-label fw-bold small">Příjmení *</label>
+                            <input type="text" id="sa_prijmeni" class="form-control" name="prijmeni" 
                                    value="<?= htmlspecialchars($old['prijmeni'] ?? '') ?>" required>
                         </div>
                         <div class="col-12 col-md-4">
-                            <label class="form-label fw-bold small">Heslo (min. 6 znaků) *</label>
-                            <input type="password" class="form-control" name="heslo" required>
+                            <label for="sa_heslo" class="form-label fw-bold small">Heslo (min. 6 znaků) *</label>
+                            <input type="password" id="sa_heslo" class="form-control" name="heslo" required>
                         </div>
                     </div>
 
@@ -104,7 +106,7 @@
         </div>
     </div>
 
-    <!-- Tabulka všech uživatelů -->
+    <!-- Tabulka všech uživatelských účtů v systému -->
     <div class="card shadow-sm">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0 mobile-cards-table">

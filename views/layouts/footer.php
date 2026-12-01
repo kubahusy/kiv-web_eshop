@@ -1,22 +1,25 @@
 </div>
+
+    <!-- Patička stránky -->
     <footer class="text-center text-muted mt-5 py-4 border-top">
-        <p>&copy; 2026 Husák Jakub - KIV/WEB Semestrální práce</p>
+        <p class="mb-0">&copy; 2026 Husák Jakub - KIV/WEB Semestrální práce</p>
     </footer>
 
+    <!-- Modální okno po úspěšném přidání produktu do košíku -->
     <?php if (!empty($_SESSION['added_to_cart_modal'])): ?>
         <?php $modalItem = $_SESSION['added_to_cart_modal']; ?>
         <?php unset($_SESSION['added_to_cart_modal']); ?>
 
-        <div class="modal fade" id="addedToCartModal" tabindex="-1" aria-labelledby="addedToCartModalLabel" aria-hidden="true">
+        <div class="modal fade" id="addedToCartModal" tabindex="-1" role="dialog" aria-labelledby="addedToCartModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content shadow">
                     <div class="modal-header bg-success text-white">
-                        <h5 class="modal-title d-flex align-items-center gap-2" id="addedToCartModalLabel">
+                        <h2 class="modal-title h5 d-flex align-items-center gap-2" id="addedToCartModalLabel">
                             <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16">
                                 <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
                             </svg>
                             <span>Zboží bylo přidáno do košíku</span>
-                        </h5>
+                        </h2>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Zavřít"></button>
                     </div>
 
@@ -29,7 +32,7 @@
                                      style="width: 80px; height: 80px; object-fit: cover;">
                             <?php endif; ?>
                             <div>
-                                <h6 class="mb-1 fw-bold"><?= htmlspecialchars($modalItem['nazev']) ?></h6>
+                                <div class="mb-1 fw-bold"><?= htmlspecialchars($modalItem['nazev']) ?></div>
                                 <div class="text-muted small">
                                     Velikost: <strong><?= htmlspecialchars((string)$modalItem['velikost']) ?></strong> | 
                                     Počet: <strong><?= (int)$modalItem['pocet'] ?> ks</strong>
@@ -66,3 +69,5 @@
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

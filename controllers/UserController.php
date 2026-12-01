@@ -1,29 +1,58 @@
 <?php
 namespace App\Controllers;
+
 use PDO;
 use App\Models\UserModel;
 use App\Models\OrderModel;
 use App\Models\ReviewModel;
 
+/**
+ * Kontroler pro autentizaci uživatelů (přihlášení, registrace, odhlášení),
+ * správu uživatelského profilu, smazání vlastního účtu a přehled vlastních objednávek.
+ *
+ * @package App\Controllers
+ */
 class UserController {
+    /** @var UserModel Model pro práci s uživatelskými účty */
     private UserModel $userModel;
+
+    /** @var OrderModel Model pro načtení objednávek uživatele */
     private OrderModel $orderModel;
+
+    /** @var ReviewModel Model pro zjištění již ohodnocených produktů */
     private ReviewModel $reviewModel;
 
+    /**
+     * Inicializuje uživatelský kontroler.
+     *
+     * @param PDO|null $db Instance PDO připojení
+     */
     public function __construct(?PDO $db) {
         $this->userModel = new UserModel($db);
         $this->orderModel = new OrderModel($db);
         $this->reviewModel = new ReviewModel($db);
     }
 
-    public function render(string $viewName, array $data = []) {
+    /**
+     * Vykreslí zadanou šablonu včetně společné hlavičky a patičky.
+     *
+     * @param string $viewName Relativní cesta k pohledu uvnitř složky views/
+     * @param array  $data     Asociativní pole proměnných předaných do šablony
+     * @return void
+     */
+    public function render(string $viewName, array $data = []): void {
         extract($data);
         include ROOT_DIR . '/views/layouts/header.php';
         include ROOT_DIR . '/views/' . $viewName . '.php';
         include ROOT_DIR . '/views/layouts/footer.php';
     }
 
-    public function login() {
+    /**
+     * Zobrazí přihlašovací formulář a ověří přihlašovací údaje uživatele.
+     *
+     * @return void
+     */
+    public function login(): void {
         if (!empty($_SESSION['user'])) {
             header('Location: index.php?page=produkty');
             exit;
@@ -49,7 +78,12 @@ class UserController {
         $this->render('login', ['error' => $error]);
     }
 
-    public function register() {
+    /**
+     * Zobrazí registrační formulář, zvaliduje vstupní data a vytvoří nový zákaznický účet.
+     *
+     * @return void
+     */
+    public function register(): void {
         if (!empty($_SESSION['user'])) {
             header('Location: index.php?page=produkty');
             exit;
@@ -119,13 +153,23 @@ class UserController {
         $this->render('register', ['error' => $error, 'old' => $old]);
     }
 
-    public function logout() {
+    /**
+     * Odhlásí aktuálního uživatele, vyprázdní košík v session a přesměruje do katalogu.
+     *
+     * @return void
+     */
+    public function logout(): void {
         unset($_SESSION['user'], $_SESSION['kosik']);
         header('Location: index.php?page=produkty');
         exit;
     }
 
-    public function profile() {
+    /**
+     * Zobrazí profil přihlášeného uživatele a zpracuje uložení upravených osobních údajů či adresy.
+     *
+     * @return void
+     */
+    public function profile(): void {
         if (empty($_SESSION['user'])) {
             header('Location: index.php?page=login');
             exit;
@@ -176,7 +220,12 @@ class UserController {
         ]);
     }
 
-    public function orders() {
+    /**
+     * Zobrazí historii objednávek přihlášeného uživatele a stav ohodnocení zakoupených produktů.
+     *
+     * @return void
+     */
+    public function orders(): void {
         if (empty($_SESSION['user'])) {
             header('Location: index.php?page=login');
             exit;
@@ -200,6 +249,12 @@ class UserController {
             'recenzovaneProdukty' => $recenzovaneProdukty
         ]);
     }
+
+    /**
+     * Trvale odstraní účet aktuálně přihlášeného uživatele (kromě účtu Superadmina).
+     *
+     * @return void
+     */
     public function deleteAccount(): void {
         if (empty($_SESSION['user'])) {
             header('Location: index.php?page=login');

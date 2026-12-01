@@ -1,15 +1,16 @@
-<link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
-
 <div class="container my-4" style="max-width: 900px;">
+    <!-- Hlavička formuláře -->
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 class="mb-0"><?= $isEdit ? 'Upravit produkt' : 'Nový produkt' ?></h2>
+        <h1 class="h2 mb-0"><?= $isEdit ? 'Upravit produkt' : 'Nový produkt' ?></h1>
         <a href="index.php?page=dodavatel_produkty" class="btn btn-outline-secondary">← Zpět na seznam produktů</a>
     </div>
 
+    <!-- Chybová hláška validace -->
     <?php if (!empty($error)): ?>
         <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
     <?php endif; ?>
 
+    <!-- Formulář pro vytvoření nebo úpravu produktu -->
     <div class="card shadow-sm">
         <div class="card-body p-4">
             <form method="POST"
@@ -26,6 +27,7 @@
                     <div class="col-md-3">
                         <label for="id_kategorie" class="form-label fw-bold">Kategorie *</label>
                         <select class="form-select" id="id_kategorie" name="id_kategorie" required>
+                            <option value="" disabled <?= empty($formData['id_kategorie']) ? 'selected' : '' ?>>-- Vyberte --</option>
                             <?php foreach ($kategorie as $kat): ?>
                                 <option value="<?= (int)$kat['id'] ?>" <?= (int)$kat['id'] === (int)$formData['id_kategorie'] ? 'selected' : '' ?>>
                                     <?= htmlspecialchars($kat['nazev']) ?>
@@ -36,6 +38,7 @@
                     <div class="col-md-3">
                         <label for="id_pohlavi" class="form-label fw-bold">Cílová skupina *</label>
                         <select class="form-select" id="id_pohlavi" name="id_pohlavi" required>
+                            <option value="" disabled <?= empty($formData['id_pohlavi']) ? 'selected' : '' ?>>-- Vyberte --</option>
                             <?php foreach ($pohlavi as $pohl): ?>
                                 <option value="<?= (int)$pohl['id'] ?>" <?= (int)$pohl['id'] === (int)$formData['id_pohlavi'] ? 'selected' : '' ?>>
                                     <?= htmlspecialchars($pohl['nazev']) ?>
@@ -63,7 +66,7 @@
                     </div>
                 </div>
 
-                <!-- WYSIWYG editor pro popis -->
+                <!-- WYSIWYG editor pro popis produktu -->
                 <div class="mb-4">
                     <label class="form-label fw-bold">Podrobný popis produktu *</label>
                     <div id="quill-editor" style="height: 200px; background: #fff;"><?= $formData['popis'] ?></div>
@@ -71,7 +74,7 @@
                     <div class="form-text">Můžete použít tučné písmo, kurzívu, podtržení i odrážkové seznamy.</div>
                 </div>
 
-                <!-- Upload obrázku -->
+                <!-- Nahrání fotografie produktu -->
                 <div class="mb-4">
                     <label for="img" class="form-label fw-bold">
                         Fotografie produktu <?= $isEdit ? '(nechte prázdné, pokud chcete ponechat stávající)' : '*' ?>
@@ -98,6 +101,7 @@
     </div>
 </div>
 
+<!-- Inicializace WYSIWYG editoru Quill -->
 <script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {

@@ -3,14 +3,33 @@ namespace App\Models;
 
 use PDO;
 use Exception;
+
+/**
+ * Model pro správu zákaznických recenzí, hodnocení hvězdičkami a hlasování o užitečnosti recenzí.
+ *
+ * @package App\Models
+ */
 class ReviewModel {
+    /** @var PDO|null Aktivní databázové připojení */
     private ?PDO $db;
 
+    /**
+     * Inicializuje model recenzí.
+     *
+     * @param PDO|null $db Instance PDO připojení
+     */
     public function __construct(?PDO $db) {
         $this->db = $db;
     }
 
-   public function getReviewsByProductId(int $productId, ?int $currentUserId = null): array {
+    /**
+     * Načte všechny recenze ke konkrétnímu produktu seřazené podle užitečnosti (skóre like - dislike).
+     *
+     * @param int      $productId     ID produktu
+     * @param int|null $currentUserId ID aktuálně přihlášeného uživatele (pro zjištění vlastního hlasu)
+     * @return array Seznam recenzí včetně počtu hlasů a jména autora
+     */
+    public function getReviewsByProductId(int $productId, ?int $currentUserId = null): array {
         $sql = "SELECT r.*,
                        u.uzivatelske_jmeno,
                        COALESCE(SUM(CASE WHEN rh.hlas = 'like' THEN 1 ELSE 0 END), 0) AS likes,
@@ -30,6 +49,12 @@ class ReviewModel {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    /**
+     * Vypočítá celkový počet recenzí a průměrné hodnocení daného produktu.
+     *
+     * @param int $productId ID produktu
+     * @return array{pocet: int, prumer: float} Statistiky hodnocení produktu
+     */
     public function getProductRatingStats(int $productId): array {
         $stmt = $this->db->prepare("SELECT COUNT(*) AS pocet, COALESCE(AVG(hodnoceni), 0) AS prumer FROM recenze WHERE id_produktu = ?");
         $stmt->execute([$productId]);
@@ -41,12 +66,26 @@ class ReviewModel {
         ];
     }
 
+    /**
+     * Ověří, zda uživatel již daný produkt v minulosti hodnotil.
+     *
+     * @param int $userId    ID uživatele
+     * @param int $productId ID produktu
+     * @return bool True, pokud recenze již existuje
+     */
     public function hasUserReviewed(int $userId, int $productId): bool {
         $stmt = $this->db->prepare("SELECT COUNT(*) FROM recenze WHERE id_uzivatele = ? AND id_produktu = ?");
         $stmt->execute([$userId, $productId]);
         return (int)$stmt->fetchColumn() > 0;
     }
 
+    /**
+     * Zkontroluje, zda uživatel splňuje podmínky pro přidání recenze (produkt zakoupil a ještě jej nehodnotil).
+     *
+     * @param int $userId    ID uživatele
+     * @param int $productId ID produktu
+     * @return bool True, pokud uživatel může vložit recenzi
+     */
     public function canUserReview(int $userId, int $productId): bool {
         if ($this->hasUserReviewed($userId, $productId)) {
             return false;
@@ -64,6 +103,16 @@ class ReviewModel {
         return (int)$stmt->fetchColumn() > 0;
     }
 
+    /**
+     * Uloží novou recenzi k produktu po ověření oprávnění uživatele.
+     *
+     * @param int         $productId ID produktu
+     * @param int         $userId    ID autora recenze
+     * @param int         $hodnoceni Počet hvězdiček (1–5)
+     * @param string|null $komentar  Volitelný slovní komentář
+     * @return void
+     * @throws Exception Pokud uživatel nesplňuje podmínky pro vložení recenze
+     */
     public function addReview(int $productId, int $userId, int $hodnoceni, ?string $komentar): void {
         if (!$this->canUserReview($userId, $productId)) {
             throw new Exception('Recenzi můžete přidat pouze k zakoupenému produktu, a to maximálně jednou.');
@@ -73,6 +122,15 @@ class ReviewModel {
         $stmt->execute([$productId, $userId, $hodnoceni, $komentar]);
     }
 
+    /**
+     * Přepne hlas uživatele (like/dislike) u cizí recenze — vloží nový, zruší stejný nebo změní opačný hlas.
+     *
+     * @param int    $reviewId ID recenze
+     * @param int    $userId   ID hlasujícího uživatele
+     * @param string $hlas     Typ hlasu ('like' nebo 'dislike')
+     * @return void
+     * @throws Exception Pokud je hlas neplatný, recenze neexistuje nebo uživatel hodnotí vlastní recenzi
+     */
     public function toggleVote(int $reviewId, int $userId, string $hlas): void {
         if (!in_array($hlas, ['like', 'dislike'], true)) {
             throw new Exception('Neplatný typ hlasu.');
@@ -106,6 +164,11 @@ class ReviewModel {
         }
     }
 
+    /**
+     * Načte všechny recenze v systému pro moderování administrátorem.
+     *
+     * @return array Seznam všech recenzí včetně detailů produktu, autora a počtu hlasů
+     */
     public function getAllReviews(): array {
         $sql = "SELECT r.*,
                        u.uzivatelske_jmeno,
@@ -122,6 +185,13 @@ class ReviewModel {
         $stmt = $this->db->query($sql);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    /**
+     * Trvale odstraní recenzi z databáze.
+     *
+     * @param int $reviewId ID recenze ke smazání
+     * @return bool True při úspěšném odstranění
+     */
     public function deleteReview(int $reviewId): bool {
         $stmt = $this->db->prepare("DELETE FROM recenze WHERE id = ?");
         return $stmt->execute([$reviewId]);

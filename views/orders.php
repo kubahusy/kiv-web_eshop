@@ -1,14 +1,17 @@
 <div class="container my-4">
-    <h2 class="mb-4">Moje objednávky</h2>
+    <!-- Hlavička stránky -->
+    <h1 class="h2 mb-4">Moje objednávky</h1>
 
     <?php if (empty($objednavky)): ?>
+        <!-- Stav bez vytvořených objednávek -->
         <div class="card shadow-sm p-5 text-center">
-            <h5 class="text-muted mb-3">Zatím jste nevytvořili žádnou objednávku</h5>
+            <h2 class="h5 text-muted mb-3">Zatím jste nevytvořili žádnou objednávku</h2>
             <div>
                 <a href="index.php?page=produkty" class="btn btn-primary">Prohlédnout katalog obuvi</a>
             </div>
         </div>
     <?php else: ?>
+        <!-- Seznam objednávek přihlášeného uživatele -->
         <div class="d-flex flex-column gap-4">
             <?php foreach ($objednavky as $obj): ?>
                 <?php

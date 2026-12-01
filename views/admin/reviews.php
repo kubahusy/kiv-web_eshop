@@ -1,15 +1,18 @@
 <div class="container my-4">
+    <!-- Hlavička stránky -->
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div class="d-flex flex-wrap align-items-center gap-2">
-            <h2 class="mb-0">Moderování recenzí</h2>
+            <h1 class="h2 mb-0">Moderování recenzí</h1>
             <span class="badge bg-primary">Administrátorská sekce</span>
         </div>
         <span class="text-muted">Celkem recenzí: <?= count($recenze) ?></span>
     </div>
 
     <?php if (empty($recenze)): ?>
+        <!-- Stav bez vytvořených recenzí -->
         <div class="alert alert-info">V databázi zatím nejsou žádné recenze.</div>
     <?php else: ?>
+        <!-- Tabulka všech recenzí v systému -->
         <div class="card shadow-sm">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0 mobile-cards-table">
@@ -29,14 +32,11 @@
                             <?php $hvezdy = (int)$rec['hodnoceni']; ?>
                             <tr>
                                 <td>
-                                    <a href="index.php?page=produkt&id=<?= (int)$rec['id_produktu'] ?>#recenze-<?= (int)$rec['id'] ?>" class="fw-semibold text-decoration-none text-dark">
-                                    <div class="d-flex align-items-center gap-2">
+                                    <a href="index.php?page=produkt&id=<?= (int)$rec['id_produktu'] ?>#recenze-<?= (int)$rec['id'] ?>" class="d-inline-flex align-items-center gap-2 fw-semibold text-decoration-none text-dark">
                                         <?php if (!empty($rec['produkt_img'])): ?>
                                             <img src="uploads/<?= htmlspecialchars($rec['produkt_img']) ?>" alt="" class="rounded border flex-shrink-0" style="width: 42px; height: 42px; object-fit: cover;">
                                         <?php endif; ?>
-                                            <?= htmlspecialchars($rec['produkt_nazev']) ?>
-                                        
-                                    </div>
+                                        <span><?= htmlspecialchars($rec['produkt_nazev']) ?></span>
                                     </a>
                                 </td>
                                 <td data-label="Autor"><strong><?= htmlspecialchars($rec['uzivatelske_jmeno']) ?></strong></td>

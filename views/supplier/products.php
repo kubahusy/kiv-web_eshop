@@ -1,7 +1,8 @@
 <div class="container my-4">
+    <!-- Hlavička stránky -->
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div class="d-flex flex-wrap align-items-center gap-2">
-            <h2 class="mb-0">Správa produktů</h2>
+            <h1 class="h2 mb-0">Správa produktů</h1>
             <span class="badge bg-info text-dark">Dodavatelská sekce</span>
         </div>
         <a href="index.php?page=dodavatel_produkt_form" class="btn btn-success">
@@ -10,8 +11,10 @@
     </div>
 
     <?php if (empty($produkty)): ?>
+        <!-- Stav bez produktů v katalogu -->
         <div class="alert alert-info">V katalogu zatím nejsou žádné produkty.</div>
     <?php else: ?>
+        <!-- Tabulka produktů v katalogu -->
         <div class="card shadow-sm">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0 mobile-cards-table">

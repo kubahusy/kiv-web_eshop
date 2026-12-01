@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Počítač: 127.0.0.1
--- Vytvořeno: Úte 24. lis 2026, 14:54
+-- Vytvořeno: Úte 01. pro 2026, 15:15
 -- Verze serveru: 10.4.32-MariaDB
 -- Verze PHP: 8.2.12
 
@@ -398,7 +398,7 @@ ALTER TABLE `recenze`
 -- AUTO_INCREMENT pro tabulku `recenze_hlasy`
 --
 ALTER TABLE `recenze_hlasy`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT pro tabulku `role`

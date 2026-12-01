@@ -1,23 +1,49 @@
 <?php
 namespace App\Controllers;
+
 use PDO;
 use App\Models\UserModel;
 
-
-class SuperadminController {
+/**
+ * Kontroler pro sekci Superadmina (role 5).
+ *
+ * Umožňuje kompletní správu uživatelských účtů v systému včetně zakládání nových
+ * účtů s libovolnou přiřaditelnou rolí (Zákazník, Dodavatel, Administrátor).
+ *
+ * @package App\Controllers
+ */
+class SuperAdminController {
+    /** @var UserModel Model pro správu uživatelských účtů */
     private UserModel $userModel;
 
+    /**
+     * Inicializuje kontroler Superadmina.
+     *
+     * @param PDO|null $db Instance PDO připojení
+     */
     public function __construct(?PDO $db) {
         $this->userModel = new UserModel($db);
     }
 
-    public function render(string $viewName, array $data = []) {
+    /**
+     * Vykreslí zadanou šablonu včetně společné hlavičky a patičky.
+     *
+     * @param string $viewName Relativní cesta k pohledu uvnitř složky views/
+     * @param array  $data     Asociativní pole proměnných předaných do šablony
+     * @return void
+     */
+    public function render(string $viewName, array $data = []): void {
         extract($data);
         include ROOT_DIR . '/views/layouts/header.php';
         include ROOT_DIR . '/views/' . $viewName . '.php';
         include ROOT_DIR . '/views/layouts/footer.php';
     }
 
+    /**
+     * Ověří, zda má přihlášený uživatel roli Superadmin (ID 5).
+     *
+     * @return void
+     */
     private function requireSuperadmin(): void {
         $roleId = (int)($_SESSION['user']['id_role'] ?? 1);
         if ($roleId !== 5) {
@@ -27,6 +53,11 @@ class SuperadminController {
         }
     }
 
+    /**
+     * Zobrazí přehled všech uživatelů a zpracuje vytváření účtů, změnu rolí i mazání uživatelů.
+     *
+     * @return void
+     */
     public function users(): void {
         $this->requireSuperadmin();
 

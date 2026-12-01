@@ -1,4 +1,14 @@
 <?php
+/**
+ * Vstupní bod (Front Controller) webové aplikace E-shop s obuví.
+ *
+ * Inicializuje session, registruje PSR-4 autoloader pro jmenný prostor App\,
+ * navazuje spojení s databází a směruje příchozí HTTP požadavky na příslušné kontrolery.
+ *
+ * @package App
+ * @author  Jakub Husák
+ */
+
 session_start();
 define('ROOT_DIR', __DIR__);
 
@@ -27,9 +37,11 @@ use App\Controllers\SupplierController;
 use App\Controllers\AdminController;
 use App\Controllers\SuperAdminController;
 
+// Inicializace databázového připojení
 $database = new DatabaseModel();
 $db = $database->connect();
 
+// Směrování požadavků podle GET parametru 'page'
 $page = $_GET['page'] ?? 'produkty';
 
 switch ($page) {

@@ -1,17 +1,29 @@
 <?php
 namespace App\Controllers;
 
+use PDO;
+use Exception;
 use App\Models\ProductModel;
 use App\Models\OrderModel;
 use App\Models\UserModel;
-use Exception;
 
-use PDO;
-
+/**
+ * Kontroler pro správu nákupního košíku v session a dokončení objednávky.
+ *
+ * @package App\Controllers
+ */
 class CartController {
+    /** @var ProductModel Model pro ověření cen a skladových zásob produktů */
     private ProductModel $productModel;
+
+    /** @var OrderModel Model pro vytvoření závazné objednávky */
     private OrderModel $orderModel;
 
+    /**
+     * Inicializuje kontroler košíku a zajistí existenci pole $_SESSION['kosik'].
+     *
+     * @param PDO|null $db Instance PDO připojení
+     */
     public function __construct(?PDO $db) {
         $this->productModel = new ProductModel($db);
         $this->orderModel = new OrderModel($db);
@@ -21,14 +33,26 @@ class CartController {
         }
     }
 
-    public function render(string $viewName, array $data = []) {
+    /**
+     * Vykreslí zadanou šablonu včetně společné hlavičky a patičky.
+     *
+     * @param string $viewName Relativní cesta k pohledu uvnitř složky views/
+     * @param array  $data     Asociativní pole proměnných předaných do šablony
+     * @return void
+     */
+    public function render(string $viewName, array $data = []): void {
         extract($data);
         include ROOT_DIR . '/views/layouts/header.php';
         include ROOT_DIR . '/views/' . $viewName . '.php';
         include ROOT_DIR . '/views/layouts/footer.php';
     }
 
-    public function handleRequest() {
+    /**
+     * Rozcestník akcí nákupního košíku podle GET parametru 'action'.
+     *
+     * @return void
+     */
+    public function handleRequest(): void {
         $action = $_GET['action'] ?? 'index';
 
         switch ($action) {
@@ -50,7 +74,12 @@ class CartController {
         }
     }
 
-    private function add() {
+    /**
+     * Přidá vybranou velikost a počet párů produktu do košíku s kontrolou skladového limitu.
+     *
+     * @return void
+     */
+    private function add(): void {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             header('Location: index.php?page=produkty');
             exit;
@@ -108,7 +137,12 @@ class CartController {
         exit;
     }
 
-    private function update() {
+    /**
+     * Aktualizuje velikost nebo počet kusů existující položky v košíku.
+     *
+     * @return void
+     */
+    private function update(): void {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $oldKey = $_POST['key'] ?? '';
             $novyPocet = (int)($_POST['pocet'] ?? 1);
@@ -153,7 +187,12 @@ class CartController {
         exit;
     }
 
-    private function remove() {
+    /**
+     * Odebere konkrétní položku z nákupního košíku.
+     *
+     * @return void
+     */
+    private function remove(): void {
         $key = $_GET['key'] ?? '';
         if (isset($_SESSION['kosik'][$key])) {
             unset($_SESSION['kosik'][$key]);
@@ -163,11 +202,16 @@ class CartController {
         exit;
     }
 
+    /**
+     * Sestaví podrobný přehled položek v košíku včetně aktuálních cen po slevě, dostupných velikostí a celkové ceny.
+     *
+     * @return array{polozky: array, celkovaCena: float} Data košíku pro zobrazení nebo odeslání objednávky
+     */
     private function getCartDetails(): array {
         $polozky = [];
         $celkovaCena = 0;
 
-        // Nejdřív spočítáme celkové počty po produktech kvůli správnému limitu max v inputu
+        // Nejdříve spočítáme celkové počty po produktech kvůli správnému limitu max v inputu
         $souctyProduktu = [];
         foreach ($_SESSION['kosik'] as $item) {
             $pid = (int)$item['id_produktu'];
@@ -219,13 +263,23 @@ class CartController {
         ];
     }
 
-    public function index() {
+    /**
+     * Zobrazí stránku nákupního košíku s předvyplněnou adresou přihlášeného uživatele.
+     *
+     * @return void
+     */
+    public function index(): void {
         $cartData = $this->getCartDetails();
         $cartData['adresaParts'] = UserModel::parseAddress($_SESSION['user']['adresa'] ?? null);
         $this->render('cart', $cartData);
     }
 
-    private function checkout() {
+    /**
+     * Zvaliduje doručovací údaje a odešle objednávku do databáze.
+     *
+     * @return void
+     */
+    private function checkout(): void {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             header('Location: index.php?page=kosik');
             exit;

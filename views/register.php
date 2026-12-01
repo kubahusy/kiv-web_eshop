@@ -1,11 +1,14 @@
 <div class="container my-5" style="max-width: 550px;">
     <div class="card shadow-sm p-4">
-        <h3 class="mb-4 text-center">Registrace nového účtu</h3>
+        <!-- Hlavička formuláře -->
+        <h1 class="h3 mb-4 text-center">Registrace nového účtu</h1>
 
+        <!-- Chybová hláška validace -->
         <?php if (!empty($error)): ?>
             <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
         <?php endif; ?>
 
+        <!-- Registrační formulář -->
         <form method="POST" action="index.php?page=register">
             <div class="mb-3">
                 <label for="uzivatelske_jmeno" class="form-label fw-bold">Uživatelské jméno *</label>
@@ -32,6 +35,7 @@
                        value="<?= htmlspecialchars($old['email'] ?? '') ?>" required>
             </div>
 
+            <!-- Volitelná doručovací adresa -->
             <div class="mb-3">
                 <label class="form-label fw-bold">Doručovací adresa <span class="text-muted fw-normal">(volitelné)</span></label>
                 <div class="row g-2 mb-2">
@@ -67,11 +71,13 @@
                 </div>
             </div>
 
+            <!-- Žádost o roli dodavatele -->
             <div class="mb-3 form-check">
                 <input type="checkbox" class="form-check-input" id="zadost_dodavatel" name="zadost_dodavatel" value="1"
                     <?= !empty($old['zadost_dodavatel']) ? 'checked' : '' ?>>
                 <label class="form-check-label" for="zadost_dodavatel">
-                    Chci se registrovat jako <strong>dodavatel</strong> <div class="text-muted small">(dodavatelský účet bude vytvořen po schválení administrátorem)</div>
+                    Chci se registrovat jako <strong>dodavatel</strong>
+                    <span class="d-block text-muted small">(dodavatelský účet bude vytvořen po schválení administrátorem)</span>
                 </label>
             </div>
 

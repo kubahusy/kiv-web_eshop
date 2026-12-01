@@ -1,11 +1,12 @@
 <div class="container my-4">
-    <h2 class="mb-4">Nákupní košík</h2>
+    <!-- Hlavička stránky -->
+    <h1 class="h2 mb-4">Nákupní košík</h1>
 
     <!-- Notifikační hlášky -->
     <?php if (!empty($_SESSION['flash_success'])): ?>
         <div class="alert alert-success alert-dismissible fade show" role="alert">
             <?= htmlspecialchars($_SESSION['flash_success']) ?>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Zavřít"></button>
         </div>
         <?php unset($_SESSION['flash_success']); ?>
     <?php endif; ?>
@@ -13,14 +14,15 @@
     <?php if (!empty($_SESSION['flash_error'])): ?>
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
             <?= htmlspecialchars($_SESSION['flash_error']) ?>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Zavřít"></button>
         </div>
         <?php unset($_SESSION['flash_error']); ?>
     <?php endif; ?>
 
     <?php if (empty($polozky)): ?>
+        <!-- Stav prázdného košíku -->
         <div class="card shadow-sm p-5 text-center">
-            <h4 class="text-muted mb-3">Váš košík je zatím prázdný</h4>
+            <h2 class="h4 text-muted mb-3">Váš košík je zatím prázdný</h2>
             <div>
                 <a href="index.php?page=produkty" class="btn btn-primary">Přejít do katalogu obuvi</a>
             </div>
@@ -42,7 +44,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php foreach ($polozky as$item): ?>
+                                <?php foreach ($polozky as $item): ?>
                                     <tr>
                                         <td>
                                             <div class="d-flex align-items-center gap-3">
@@ -62,7 +64,7 @@
                                                 <input type="hidden" name="key" value="<?= htmlspecialchars($item['key']) ?>">
                                                 <input type="hidden" name="pocet" value="<?= $item['pocet'] ?>">
                                                 <select name="velikost" class="form-select form-select-sm" style="min-width: 85px;" onchange="this.form.submit()">
-                                                    <?php foreach ($item['dostupneVelikosti'] as$vel): ?>
+                                                    <?php foreach ($item['dostupneVelikosti'] as $vel): ?>
                                                         <option value="<?= $vel ?>" <?= (float)$vel === (float)$item['velikost'] ? 'selected' : '' ?>>
                                                             <?= $vel ?>
                                                         </option>
@@ -99,7 +101,7 @@
             <!-- Pravý sloupec: Souhrn a doručovací údaje -->
             <div class="col-12 col-lg-4">
                 <div class="card shadow-sm p-4">
-                    <h5 class="mb-3">Doručovací údaje</h5>
+                    <h2 class="h5 mb-3">Doručovací údaje</h2>
 
                     <?php if (empty($_SESSION['user'])): ?>
                         <div class="alert alert-light border small mb-3">
@@ -107,7 +109,7 @@
                         </div>
                     <?php endif; ?>
 
-                    <?php $user =$_SESSION['user'] ?? []; ?>
+                    <?php $user = $_SESSION['user'] ?? []; ?>
 
                     <form method="POST" action="index.php?page=kosik&action=odeslat">
                         <div class="mb-2">

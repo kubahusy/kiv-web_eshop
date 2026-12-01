@@ -6,9 +6,11 @@
     <title>E-shop</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="assets/style.css">
+    <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
 </head>
 <body class="bg-light d-flex flex-column min-vh-100">
     <?php
+    // Výpočet celkového počtu párů v košíku a zjištění aktuální role a stránky
     $pocetVKosiku = 0;
     if (!empty($_SESSION['kosik'])) {
         foreach ($_SESSION['kosik'] as $polozka) {
@@ -18,6 +20,8 @@
     $roleId = (int)($_SESSION['user']['id_role'] ?? 1);
     $currentPage = $_GET['page'] ?? 'produkty';
     ?>
+
+    <!-- Hlavní navigační lišta -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm mb-4">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center" href="index.php?page=produkty">
@@ -35,6 +39,7 @@
                            href="index.php?page=produkty">Katalog bot</a>
                     </li>
 
+                    <!-- Sekce pro roli Dodavatel (role 3) -->
                     <?php if ($roleId === 3): ?>
                         <li class="nav-item">
                             <a class="nav-link <?= in_array($currentPage, ['dodavatel_produkty', 'dodavatel_produkt_form'], true) ? 'active link-offset-4' : '' ?>" 
@@ -46,6 +51,7 @@
                         </li>
                     <?php endif; ?>
 
+                    <!-- Sekce pro roli Administrátor (role 4) -->
                     <?php if ($roleId === 4): ?>
                         <li class="nav-item">
                             <a class="nav-link <?= $currentPage === 'admin_recenze' ? 'active link-offset-4' : '' ?>" 
@@ -57,6 +63,7 @@
                         </li>
                     <?php endif; ?>
 
+                    <!-- Sekce pro roli Superadmin (role 5) -->
                     <?php if ($roleId === 5): ?>
                         <li class="nav-item">
                             <a class="nav-link <?= $currentPage === 'superadmin_uzivatele' ? 'active link-offset-4' : '' ?>" 
@@ -64,6 +71,7 @@
                         </li>
                     <?php endif; ?>
 
+                    <!-- Uživatelské menu / Přihlášení a registrace -->
                     <?php if (!empty($_SESSION['user'])): ?>
                         <?php
                             $roleLabels = [
@@ -109,7 +117,7 @@
                         </li>
                     <?php endif; ?>
 
-                    <!-- Pouze ikona košíku -->
+                    <!-- Ikona nákupního košíku -->
                     <li class="nav-item ms-lg-1">
                         <a class="nav-link position-relative d-inline-flex align-items-center <?= $currentPage === 'kosik' ? 'active' : '' ?>" 
                            href="index.php?page=kosik" title="Nákupní košík" aria-label="Nákupní košík">
@@ -127,19 +135,21 @@
             </div>
         </div>
     </nav>
+
+    <!-- Hlavní kontejner obsahu a globální flash zprávy -->
     <div class="container flex-grow-1">
         <?php if (!empty($_SESSION['flash_error'])): ?>
-            <div class="alert alert-danger alert-dismissible fade show">
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
                 <?= htmlspecialchars($_SESSION['flash_error']) ?>
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Zavřít"></button>
             </div>
             <?php unset($_SESSION['flash_error']); ?>
         <?php endif; ?>
 
         <?php if (!empty($_SESSION['flash_success'])): ?>
-            <div class="alert alert-success alert-dismissible fade show">
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
                 <?= htmlspecialchars($_SESSION['flash_success']) ?>
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Zavřít"></button>
             </div>
             <?php unset($_SESSION['flash_success']); ?>
         <?php endif; ?>

@@ -1,4 +1,5 @@
 <?php
+// Mapování ID rolí na barevné odznaky Bootstrapu
 $roleBadges = [
     2 => 'bg-secondary',
     3 => 'bg-info text-dark',
@@ -8,13 +9,15 @@ $roleBadges = [
 ?>
 
 <div class="container my-4">
+    <!-- Hlavička stránky -->
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div class="d-flex flex-wrap align-items-center gap-2">
-            <h2 class="mb-0">Správa zákazníků a dodavatelů</h2>
+            <h1 class="h2 mb-0">Správa zákazníků a dodavatelů</h1>
             <span class="badge bg-primary">Administrátorská sekce</span>
         </div>
     </div>
 
+    <!-- Tabulka uživatelů a žádostí o roli dodavatele -->
     <div class="card shadow-sm">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0 mobile-cards-table">

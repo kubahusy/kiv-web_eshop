@@ -3,13 +3,34 @@ namespace App\Models;
 
 use PDO;
 use Exception;
+
+/**
+ * Model pro správu objednávek, jejich položek a skladových zásob při objednání či stornu.
+ *
+ * @package App\Models
+ */
 class OrderModel {
+    /** @var PDO|null Aktivní databázové připojení */
     private ?PDO $db;
 
+    /**
+     * Inicializuje model objednávek.
+     *
+     * @param PDO|null $db Instance PDO připojení
+     */
     public function __construct(?PDO $db) {
         $this->db = $db;
     }
 
+    /**
+     * Vytvoří novou objednávku v databázové transakci a odečte objednané kusy ze skladu.
+     *
+     * @param int|null $userId       ID přihlášeného uživatele nebo null pro nákup jako host
+     * @param array    $customerData Asociativní pole doručovacích údajů (jmeno, prijmeni, email, adresa_doruceni)
+     * @param array    $cartItems    Seznam položek z nákupního košíku
+     * @return int ID nově vytvořené objednávky
+     * @throws Exception Pokud některý produkt nemá dostatek kusů skladem nebo selže transakce
+     */
     public function createOrder(?int $userId, array $customerData, array $cartItems): int {
         try {
             $this->db->beginTransaction();
@@ -64,6 +85,12 @@ class OrderModel {
         }
     }
 
+    /**
+     * Načte všechny objednávky konkrétního uživatele včetně jejich položek.
+     *
+     * @param int $userId ID uživatele
+     * @return array Seznam objednávek seřazený od nejnovějších
+     */
     public function getOrdersByUserId(int $userId): array {
         $sql = "SELECT o.*, s.nazev AS stav_nazev
                 FROM objednavky o
@@ -77,6 +104,11 @@ class OrderModel {
         return $this->attachItemsToOrders($objednavky);
     }
 
+    /**
+     * Načte všechny objednávky v systému pro správu dodavatelem.
+     *
+     * @return array Seznam všech objednávek včetně položek a uživatelského jména
+     */
     public function getAllOrders(): array {
         $sql = "SELECT o.*, s.nazev AS stav_nazev, u.uzivatelske_jmeno
                 FROM objednavky o
@@ -89,6 +121,12 @@ class OrderModel {
         return $this->attachItemsToOrders($objednavky);
     }
 
+    /**
+     * Připojí k seznamu objednávek jejich jednotlivé položky a vypočítá celkovou cenu každé objednávky.
+     *
+     * @param array $objednavky Pole hlaviček objednávek
+     * @return array Obohacené pole objednávek s klíči 'polozky' a 'celkova_cena'
+     */
     private function attachItemsToOrders(array $objednavky): array {
         $sqlItems = "SELECT po.*, p.nazev, p.img
                      FROM polozky_objednavky po
@@ -110,11 +148,24 @@ class OrderModel {
         return $objednavky;
     }
 
+    /**
+     * Vrátí číselník všech možných stavů objednávky.
+     *
+     * @return array Seznam stavů objednávky
+     */
     public function getOrderStatuses(): array {
         $stmt = $this->db->query("SELECT * FROM stav_objednavky ORDER BY id ASC");
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    /**
+     * Změní stav objednávky a automaticky upraví skladové zásoby při zrušení nebo obnovení objednávky.
+     *
+     * @param int $orderId     ID objednávky
+     * @param int $newStatusId ID nového stavu objednávky
+     * @return void
+     * @throws Exception Pokud objednávka neexistuje nebo při obnovení chybí zboží skladem
+     */
     public function updateOrderStatus(int $orderId, int $newStatusId): void {
         try {
             $this->db->beginTransaction();
@@ -132,7 +183,7 @@ class OrderModel {
                 $stmtItems->execute([$orderId]);
                 $items = $stmtItems->fetchAll(PDO::FETCH_ASSOC);
 
-                // Zrušení objednávky -> vrátíme kusy zpět na sklad
+                // Zrušení objednávky -> vrácení kusů zpět na sklad
                 if ($currentStatusId !== 5 && $newStatusId === 5) {
                     $stmtReturn = $this->db->prepare("UPDATE produkty SET pocet = pocet + ? WHERE id = ?");
                     foreach ($items as $item) {
@@ -140,7 +191,7 @@ class OrderModel {
                     }
                 }
 
-                // Obnovení dříve zrušené objednávky -> znovu odečteme ze skladu
+                // Obnovení dříve zrušené objednávky -> opětovné odečtení ze skladu
                 if ($currentStatusId === 5 && $newStatusId !== 5) {
                     $stmtTake = $this->db->prepare("UPDATE produkty SET pocet = pocet - ? WHERE id = ? AND pocet >= ?");
                     foreach ($items as $item) {

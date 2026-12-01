@@ -1,11 +1,14 @@
 <div class="container my-5" style="max-width: 450px;">
     <div class="card shadow-sm p-4">
-        <h3 class="mb-4 text-center">Přihlášení</h3>
+        <!-- Hlavička přihlašovacího formuláře -->
+        <h1 class="h3 mb-4 text-center">Přihlášení</h1>
 
+        <!-- Chybová hláška při neúspěšném přihlášení -->
         <?php if (!empty($error)): ?>
             <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
         <?php endif; ?>
 
+        <!-- Přihlašovací formulář -->
         <form method="POST" action="index.php?page=login">
             <div class="mb-3">
                 <label for="login" class="form-label fw-bold">Uživatelské jméno nebo e-mail</label>

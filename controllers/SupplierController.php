@@ -1,27 +1,56 @@
 <?php
 namespace App\Controllers;
+
 use PDO;
 use PDOException;
 use Exception;
 use App\Models\ProductModel;
 use App\Models\OrderModel;
 
+/**
+ * Kontroler pro dodavatelskou sekci (role 3).
+ *
+ * Umožňuje správu katalogu obuvi (přidávání, úpravu a mazání produktů včetně
+ * sanitizace HTML z WYSIWYG editoru a nahrávání fotografií) a správu stavů objednávek.
+ *
+ * @package App\Controllers
+ */
 class SupplierController {
+    /** @var ProductModel Model pro správu produktů */
     private ProductModel $productModel;
+
+    /** @var OrderModel Model pro správu objednávek */
     private OrderModel $orderModel;
 
+    /**
+     * Inicializuje kontroler dodavatele.
+     *
+     * @param PDO|null $db Instance PDO připojení
+     */
     public function __construct(?PDO $db) {
         $this->productModel = new ProductModel($db);
         $this->orderModel = new OrderModel($db);
     }
 
-    public function render(string $viewName, array $data = []) {
+    /**
+     * Vykreslí zadanou šablonu včetně společné hlavičky a patičky.
+     *
+     * @param string $viewName Relativní cesta k pohledu uvnitř složky views/
+     * @param array  $data     Asociativní pole proměnných předaných do šablony
+     * @return void
+     */
+    public function render(string $viewName, array $data = []): void {
         extract($data);
         include ROOT_DIR . '/views/layouts/header.php';
         include ROOT_DIR . '/views/' . $viewName . '.php';
         include ROOT_DIR . '/views/layouts/footer.php';
     }
 
+    /**
+     * Ověří, zda má přihlášený uživatel roli Dodavatel (ID 3).
+     *
+     * @return void
+     */
     private function requireSupplier(): void {
         $roleId = (int)($_SESSION['user']['id_role'] ?? 1);
         if ($roleId !== 3) {
@@ -31,14 +60,28 @@ class SupplierController {
         }
     }
 
+    /**
+     * Vyčistí HTML výstup z WYSIWYG editoru Quill — ponechá pouze povolené formátovací tagy a odstraní atributy (ochrana proti XSS).
+     *
+     * @param string $html Surový HTML řetězec z formuláře
+     * @return string Bezpečný HTML řetězec
+     */
     private function sanitizeHtml(string $html): string {
         $allowed = '<p><br><b><strong><i><em><u><s><ul><ol><li><h3><h4>';
         $clean = strip_tags($html, $allowed);
-        // Odstraní veškeré HTML atributy (ochrana proti XSS typu onclick/onerror)
         $clean = preg_replace('/<([a-z][a-z0-9]*)[^>]*?(\/?)>/i', '<$1$2>', $clean);
         return trim($clean);
     }
 
+    /**
+     * Zvaliduje a uloží nahranou fotografii produktu do složky uploads/.
+     *
+     * @param array       $file         Záznam z pole $_FILES['img']
+     * @param bool        $isRequired   Zda je nahrání obrázku povinné (true při zakládání nového produktu)
+     * @param string|null $currentImage Název stávajícího souboru obrázku při editaci
+     * @return string|null Název uloženého souboru obrázku
+     * @throws Exception Pokud soubor chybí, překročí 5 MB, má nepovolený MIME typ nebo selže uložení
+     */
     private function handleImageUpload(array $file, bool $isRequired, ?string $currentImage = null): ?string {
         if (($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
             if ($isRequired) {
@@ -80,7 +123,7 @@ class SupplierController {
             throw new Exception('Nepodařilo se uložit nahraný obrázek na server.');
         }
 
-        // Smažeme starý soubor, pokud šlo o nahranou fotku
+        // Smazání starého souboru, pokud šlo o nahranou fotku
         if ($currentImage && str_starts_with($currentImage, 'shoe_')) {
             $oldPath = $uploadDir . '/' . basename($currentImage);
             if (is_file($oldPath)) {
@@ -91,6 +134,11 @@ class SupplierController {
         return $newFilename;
     }
 
+    /**
+     * Zobrazí přehled všech produktů v katalogu a zpracuje případné smazání produktu.
+     *
+     * @return void
+     */
     public function products(): void {
         $this->requireSupplier();
 
@@ -122,6 +170,11 @@ class SupplierController {
         ]);
     }
 
+    /**
+     * Zobrazí a zpracuje formulář pro vytvoření nového nebo úpravu existujícího produktu.
+     *
+     * @return void
+     */
     public function productForm(): void {
         $this->requireSupplier();
 
@@ -213,6 +266,11 @@ class SupplierController {
         ]);
     }
 
+    /**
+     * Zobrazí přehled všech objednávek a zpracuje změnu stavu objednávky.
+     *
+     * @return void
+     */
     public function orders(): void {
         $this->requireSupplier();
 

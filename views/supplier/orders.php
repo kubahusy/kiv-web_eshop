@@ -1,4 +1,5 @@
 <?php
+// Mapování ID stavů objednávek na barevné třídy Bootstrapu
 $badgeClasses = [
     1 => 'bg-secondary',
     2 => 'bg-warning text-dark',
@@ -9,17 +10,20 @@ $badgeClasses = [
 ?>
 
 <div class="container my-4">
+    <!-- Hlavička stránky -->
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div class="d-flex flex-wrap align-items-center gap-2">
-            <h2 class="mb-0">Správa objednávek</h2>
+            <h1 class="h2 mb-0">Správa objednávek</h1>
             <span class="badge bg-info text-dark">Dodavatelská sekce</span>
         </div>
         <span class="text-muted">Celkem objednávek: <strong><?= count($objednavky) ?></strong></span>
     </div>
 
     <?php if (empty($objednavky)): ?>
+        <!-- Stav bez vytvořených objednávek -->
         <div class="alert alert-info">Zatím nebyly vytvořeny žádné objednávky.</div>
     <?php else: ?>
+        <!-- Seznam všech objednávek ke zpracování -->
         <div class="d-flex flex-column gap-4">
             <?php foreach ($objednavky as $obj): ?>
                 <?php $stavId = (int)$obj['id_stav']; ?>
@@ -42,11 +46,12 @@ $badgeClasses = [
                             </div>
                         </div>
 
+                        <!-- Formulář pro změnu stavu objednávky -->
                         <form method="POST" action="index.php?page=dodavatel_objednavky" class="d-flex align-items-center gap-2">
                             <input type="hidden" name="action" value="change_status">
                             <input type="hidden" name="order_id" value="<?= (int)$obj['id'] ?>">
-                            <label class="fw-bold text-muted mb-0">Stav:</label>
-                            <select name="id_stav" class="form-select" style="width: 210px;" onchange="this.form.submit()">
+                            <label for="stav_<?= (int)$obj['id'] ?>" class="fw-bold text-muted mb-0">Stav:</label>
+                            <select id="stav_<?= (int)$obj['id'] ?>" name="id_stav" class="form-select" style="width: 210px;" onchange="this.form.submit()">
                                 <?php foreach ($stavy as $s): ?>
                                     <option value="<?= (int)$s['id'] ?>" <?= (int)$s['id'] === $stavId ? 'selected' : '' ?>>
                                         <?= htmlspecialchars($s['nazev']) ?>
@@ -58,6 +63,7 @@ $badgeClasses = [
 
                     <div class="card-body p-4">
                         <div class="row g-4">
+                            <!-- Levý sloupec: Doručovací údaje zákazníka -->
                             <div class="col-12 col-md-4 order-delivery-col pb-3 pb-md-0">
                                 <div class="small text-muted fw-bold text-uppercase mb-2">Doručovací údaje</div>
                                 <div class="fw-bold fs-5 mb-1"><?= htmlspecialchars($obj['jmeno'] . ' ' . $obj['prijmeni']) ?></div>
@@ -65,6 +71,7 @@ $badgeClasses = [
                                 <div class="text-muted"><?= htmlspecialchars($obj['adresa_doruceni']) ?></div>
                             </div>
 
+                            <!-- Pravý sloupec: Objednané položky a celková cena -->
                             <div class="col-12 col-md-8">
                                 <div class="small text-muted fw-bold text-uppercase mb-2">Objednané položky</div>
                                 <div class="table-responsive">

@@ -5,15 +5,38 @@ use PDO;
 use App\Models\ReviewModel;
 use App\Models\UserModel;
 
+/**
+ * Kontroler pro administrátorskou sekci (role 4).
+ *
+ * Umožňuje moderování zákaznických recenzí a správu uživatelských účtů
+ * (schvalování či zamítání žádostí o roli dodavatele, změnu rolí a mazání účtů).
+ *
+ * @package App\Controllers
+ */
 class AdminController {
+    /** @var ReviewModel Model pro správu recenzí */
     private ReviewModel $reviewModel;
+
+    /** @var UserModel Model pro správu uživatelů */
     private UserModel $userModel;
 
+    /**
+     * Inicializuje kontroler a potřebné modely.
+     *
+     * @param PDO|null $db Instance PDO připojení
+     */
     public function __construct(?PDO $db) {
         $this->reviewModel = new ReviewModel($db);
         $this->userModel = new UserModel($db);
     }
 
+    /**
+     * Vykreslí zadanou šablonu včetně společné hlavičky a patičky.
+     *
+     * @param string $viewName Relativní cesta k pohledu uvnitř složky views/
+     * @param array  $data     Asociativní pole proměnných předaných do šablony
+     * @return void
+     */
     public function render(string $viewName, array $data = []): void {
         extract($data);
         include ROOT_DIR . '/views/layouts/header.php';
@@ -21,6 +44,12 @@ class AdminController {
         include ROOT_DIR . '/views/layouts/footer.php';
     }
 
+    /**
+     * Ověří, zda má přihlášený uživatel roli Administrátor (ID 4).
+     * Při neoprávněném přístupu přesměruje uživatele do katalogu.
+     *
+     * @return void
+     */
     private function requireAdmin(): void {
         $roleId = (int)($_SESSION['user']['id_role'] ?? 1);
         if ($roleId !== 4) {
@@ -30,6 +59,11 @@ class AdminController {
         }
     }
 
+    /**
+     * Zobrazí přehled všech recenzí a zpracuje požadavek na smazání nevhodné recenze.
+     *
+     * @return void
+     */
     public function reviews(): void {
         $this->requireAdmin();
 
@@ -48,6 +82,11 @@ class AdminController {
         ]);
     }
 
+    /**
+     * Zobrazí seznam zákazníků a dodavatelů a zpracuje akce nad uživatelskými účty.
+     *
+     * @return void
+     */
     public function users(): void {
         $this->requireAdmin();
 

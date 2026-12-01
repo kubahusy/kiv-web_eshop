@@ -1,26 +1,53 @@
 <?php
 namespace App\Controllers;
+
 use PDO;
 use Exception;
 use App\Models\ProductModel;
 use App\Models\ReviewModel;
 
+/**
+ * Kontroler pro veřejný katalog obuvi, detail produktu, zákaznické recenze a hlasování o recenzích.
+ *
+ * @package App\Controllers
+ */
 class ProductController {
+    /** @var ProductModel Model pro práci s produkty */
     private ProductModel $productModel;
+
+    /** @var ReviewModel Model pro práci s recenzemi */
     private ReviewModel $reviewModel;
 
+    /**
+     * Inicializuje kontroler produktů.
+     *
+     * @param PDO|null $db Instance PDO připojení
+     */
     public function __construct(?PDO $db) {
         $this->productModel = new ProductModel($db);
         $this->reviewModel = new ReviewModel($db);
     }
 
-    public function render(string $viewName, array $data = []) {
+    /**
+     * Vykreslí zadanou šablonu včetně společné hlavičky a patičky.
+     *
+     * @param string $viewName Relativní cesta k pohledu uvnitř složky views/
+     * @param array  $data     Asociativní pole proměnných předaných do šablony
+     * @return void
+     */
+    public function render(string $viewName, array $data = []): void {
         extract($data);
         include ROOT_DIR . '/views/layouts/header.php';
         include ROOT_DIR . '/views/' . $viewName . '.php';
         include ROOT_DIR . '/views/layouts/footer.php';
     }
 
+  /**
+     * Zobrazí hlavní katalog obuvi s možností filtrování podle kategorie, cílové skupiny a ceny.
+     * Podporuje klasické vykreslení i asynchronní AJAX požadavky (vrací JSON včetně dynamických cenových hranic).
+     *
+     * @return void
+     */
     public function index(): void {
         $filters = [
             'kategorie' => $_GET['kategorie'] ?? [],
@@ -28,14 +55,73 @@ class ProductController {
             'max_cena'  => $_GET['max_cena'] ?? ''
         ];
 
+        $cenoveHranice = $this->productModel->getPriceBounds($filters);
+
+        // Pokud uživatel poslal max_cena mimo nový rozptyl vybraných kategorií, ořízneme jej
+        if ($filters['max_cena'] !== '' && is_numeric($filters['max_cena'])) {
+            $maxVal = (float)$filters['max_cena'];
+            if ($maxVal > $cenoveHranice['max'] || $maxVal < $cenoveHranice['min']) {
+                $filters['max_cena'] = $cenoveHranice['max'];
+            }
+        }
+
+        $produkty = $this->productModel->getFilteredProducts($filters);
+
+       // AJAX odpověď pro živé filtrování katalogu bez obnovení stránky
+        if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest') {
+            $vKosikuPodleId = [];
+            if (!empty($_SESSION['kosik'])) {
+                foreach ($_SESSION['kosik'] as $polozka) {
+                    $pid = (int)$polozka['id_produktu'];
+                    $vKosikuPodleId[$pid] = ($vKosikuPodleId[$pid] ?? 0) + (int)$polozka['pocet'];
+                }
+            }
+
+            $items = array_map(static function (array $p) use ($vKosikuPodleId): array {
+                $pid = (int)$p['id'];
+                $cena = (float)$p['cena'];
+                $sleva = (int)($p['sleva'] ?? 0);
+                $poSleve = $sleva > 0 ? round($cena * (1 - $sleva / 100), 2) : $cena;
+                $skladem = (int)($p['pocet'] ?? 0);
+                $vKosiku = $vKosikuPodleId[$pid] ?? 0;
+
+                return [
+                    'id'          => $pid,
+                    'nazev'       => $p['nazev'],
+                    'popis_html'  => strip_tags(str_replace(['</p>', '</li>', '<br>', '<br/>'], ' ', $p['popis'] ?? 'Bez popisu'), '<b><strong><i><em><u><s>'),
+                    'img'         => $p['img'],
+                    'cena'        => $cena,
+                    'sleva'       => $sleva,
+                    'po_sleve'    => $poSleve,
+                    'id_pohlavi'  => (int)$p['id_pohlavi'],
+                    'v_kosiku'    => $vKosiku,
+                    'dostupne_ks' => max(0, $skladem - $vKosiku)
+                ];
+            }, $produkty);
+
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'success'       => true,
+                'produkty'      => $items,
+                'cenoveHranice' => $cenoveHranice,
+                'aktivniMax'    => $filters['max_cena'] !== '' ? (int)$filters['max_cena'] : $cenoveHranice['max']
+            ]);
+            exit;
+        }
+
         $this->render('products', [
-            'produkty'         => $this->productModel->getFilteredProducts($filters),
-            'kategorieSeznam'  => $this->productModel->getCategories(),
-            'pohlaviSeznam'    => $this->productModel->getGenders(),
-            'cenoveHranice'    => $this->productModel->getPriceBounds()
+            'produkty'        => $produkty,
+            'kategorieSeznam' => $this->productModel->getCategories(),
+            'pohlaviSeznam'   => $this->productModel->getGenders(),
+            'cenoveHranice'   => $cenoveHranice
         ]);
     }
 
+    /**
+     * Zobrazí detail konkrétního produktu včetně dostupných velikostí, hodnocení a recenzí.
+     *
+     * @return void
+     */
     public function detail(): void {
         $id = (int)($_GET['id'] ?? 0);
         $produkt = $this->productModel->getProductById($id);
@@ -68,6 +154,11 @@ class ProductController {
         ]);
     }
 
+    /**
+     * Zpracuje formulář pro vložení nové zákaznické recenze k zakoupenému produktu.
+     *
+     * @return void
+     */
     public function addReview(): void {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             header('Location: index.php?page=produkty');
@@ -104,6 +195,11 @@ class ProductController {
         exit;
     }
 
+    /**
+     * Zpracuje hlasování o užitečnosti recenze (like/dislike), podporuje standardní POST i asynchronní AJAX (JSON).
+     *
+     * @return void
+     */
     public function voteReview(): void {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             header('Location: index.php?page=produkty');

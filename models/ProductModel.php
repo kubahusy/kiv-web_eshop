@@ -2,29 +2,77 @@
 namespace App\Models;
 
 use PDO;
+
+/**
+ * Model pro správu katalogu obuvi, kategorií, cílových skupin a filtrování produktů.
+ *
+ * @package App\Models
+ */
 class ProductModel {
+    /** @var PDO|null Aktivní databázové připojení */
     private ?PDO $db;
 
+    /**
+     * Inicializuje model produktů.
+     *
+     * @param PDO|null $db Instance PDO připojení
+     */
     public function __construct(?PDO $db) {
         $this->db = $db;
     }
 
+    /**
+     * Vrátí seznam všech kategorií obuvi.
+     *
+     * @return array Pole kategorií
+     */
     public function getCategories(): array {
         $stmt = $this->db->query("SELECT * FROM kategorie ORDER BY id ASC");
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    /**
+     * Vrátí seznam cílových skupin (Pánské, Dámské, Dětské).
+     *
+     * @return array Pole cílových skupin
+     */
     public function getGenders(): array {
         $stmt = $this->db->query("SELECT * FROM pohlavi ORDER BY id ASC");
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function getPriceBounds(): array {
+    /**
+     * Zjistí minimální a maximální cenu produktů odpovídajících vybraným kategoriím a cílovým skupinám.
+     *
+     * @param array $filters Asociativní pole filtrů ('kategorie', 'pohlavi')
+     * @return array{min: int, max: int} Asociativní pole s klíči 'min' a 'max'
+     */
+    public function getPriceBounds(array $filters = []): array {
         $sql = "SELECT 
                     FLOOR(MIN(cena * (1 - COALESCE(sleva, 0) / 100))) AS min_cena,
                     CEIL(MAX(cena * (1 - COALESCE(sleva, 0) / 100))) AS max_cena
-                FROM produkty";
-        $stmt = $this->db->query($sql);
+                FROM produkty
+                WHERE 1=1";
+        $params = [];
+
+        if (!empty($filters['kategorie']) && is_array($filters['kategorie'])) {
+            $placeholders = implode(',', array_fill(0, count($filters['kategorie']), '?'));
+            $sql .= " AND id_kategorie IN ($placeholders)";
+            foreach ($filters['kategorie'] as $katId) {
+                $params[] = (int)$katId;
+            }
+        }
+
+        if (!empty($filters['pohlavi']) && is_array($filters['pohlavi'])) {
+            $placeholders = implode(',', array_fill(0, count($filters['pohlavi']), '?'));
+            $sql .= " AND id_pohlavi IN ($placeholders)";
+            foreach ($filters['pohlavi'] as $pohlId) {
+                $params[] = (int)$pohlId;
+            }
+        }
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
         $bounds = $stmt->fetch(PDO::FETCH_ASSOC);
 
         return [
@@ -33,6 +81,11 @@ class ProductModel {
         ];
     }
 
+    /**
+     * Načte všechny produkty včetně názvu kategorie, cílové skupiny a počtu prodaných kusů.
+     *
+     * @return array Seznam produktů pro dodavatelskou správu
+     */
     public function getAllProductsWithDetails(): array {
         $sql = "SELECT p.*,
                        k.nazev AS kategorie_nazev,
@@ -49,6 +102,12 @@ class ProductModel {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    /**
+     * Vyhledá detail konkrétního produktu podle jeho ID.
+     *
+     * @param int $id ID produktu
+     * @return array|null Data produktu nebo null, pokud produkt neexistuje
+     */
     public function getProductById(int $id): ?array {
         $sql = "SELECT p.*, k.nazev AS kategorie_nazev, poh.nazev AS pohlavi_nazev
                 FROM produkty p
@@ -62,6 +121,12 @@ class ProductModel {
         return $produkt ?: null;
     }
 
+    /**
+     * Vloží nový produkt do databáze.
+     *
+     * @param array $data Asociativní pole atributů produktu
+     * @return int ID nově vloženého produktu
+     */
     public function createProduct(array $data): int {
         $sql = "INSERT INTO produkty (nazev, popis, cena, pocet, img, sleva, id_kategorie, id_pohlavi)
                 VALUES (:nazev, :popis, :cena, :pocet, :img, :sleva, :id_kategorie, :id_pohlavi)";
@@ -80,6 +145,13 @@ class ProductModel {
         return (int)$this->db->lastInsertId();
     }
 
+    /**
+     * Aktualizuje údaje existujícího produktu v databázi.
+     *
+     * @param int   $id   ID upravovaného produktu
+     * @param array $data Asociativní pole aktualizovaných hodnot
+     * @return bool True při úspěšné aktualizaci
+     */
     public function updateProduct(int $id, array $data): bool {
         $sql = "UPDATE produkty
                 SET nazev = :nazev,
@@ -105,11 +177,23 @@ class ProductModel {
         ]);
     }
 
+    /**
+     * Odstraní produkt z databáze podle ID.
+     *
+     * @param int $id ID produktu ke smazání
+     * @return bool True při úspěšném smazání
+     */
     public function deleteProduct(int $id): bool {
         $stmt = $this->db->prepare("DELETE FROM produkty WHERE id = ?");
         return $stmt->execute([$id]);
     }
 
+    /**
+     * Vrátí seznam produktů odpovídajících zadaným filtrům (kategorie, cílová skupina, maximální cena).
+     *
+     * @param array $filters Asociativní pole filtrů ('kategorie', 'pohlavi', 'max_cena')
+     * @return array Pole vyfiltrovaných produktů
+     */
     public function getFilteredProducts(array $filters = []): array {
         $sql = "SELECT * FROM produkty WHERE 1=1";
         $params = [];

@@ -1,10 +1,10 @@
 <?php
+// Výpočet výsledné ceny po slevě a zjištění dostupného množství mimo košík
 $cena = (float)$produkt['cena'];
 $sleva = (int)($produkt['sleva'] ?? 0);
 $finalniCena = $sleva > 0 ? $cena * (1 - $sleva / 100) : $cena;
 $skladem = (int)$produkt['pocet'];
 
-// Počet párů v košíku
 $vKosiku = 0;
 if (!empty($_SESSION['kosik'])) {
     foreach ($_SESSION['kosik'] as $polozka) {
@@ -18,6 +18,7 @@ $currentUserId = isset($_SESSION['user']['id']) ? (int)$_SESSION['user']['id'] :
 ?>
 
 <div class="container my-4">
+    <!-- Drobečková navigace -->
     <nav aria-label="breadcrumb" class="mb-4">
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="index.php?page=produkty">Katalog obuvi</a></li>
@@ -25,9 +26,10 @@ $currentUserId = isset($_SESSION['user']['id']) ? (int)$_SESSION['user']['id'] :
         </ol>
     </nav>
 
+    <!-- Karta produktu -->
     <div class="card shadow-sm p-4 mb-5">
         <div class="row g-4 align-items-center">
-            <!-- Levý sloupec: Fotka -->
+            <!-- Levý sloupec: Fotografie produktu -->
             <div class="col-12 col-md-6 text-center">
                 <?php if ($produkt['img']): ?>
                     <img src="uploads/<?= htmlspecialchars($produkt['img']) ?>" 
@@ -37,7 +39,7 @@ $currentUserId = isset($_SESSION['user']['id']) ? (int)$_SESSION['user']['id'] :
                 <?php endif; ?>
             </div>
 
-            <!-- Pravý sloupec: Info, velikosti a košík -->
+            <!-- Pravý sloupec: Informace, výběr velikosti a košík -->
             <div class="col-12 col-md-6">
                 <div class="mb-2 d-flex align-items-center flex-wrap gap-2">
                     <span class="badge bg-secondary"><?= htmlspecialchars($produkt['kategorie_nazev'] ?? '') ?></span>
@@ -53,7 +55,7 @@ $currentUserId = isset($_SESSION['user']['id']) ? (int)$_SESSION['user']['id'] :
                 <h1 class="h2 mb-3"><?= htmlspecialchars($produkt['nazev']) ?></h1>
                 <div class="text-muted mb-4"><?= $produkt['popis'] ?></div>
 
-                <!-- Cena -->
+                <!-- Cena a sleva -->
                 <div class="mb-3">
                     <?php if ($sleva > 0): ?>
                         <div class="d-flex align-items-center gap-2">
@@ -123,10 +125,10 @@ $currentUserId = isset($_SESSION['user']['id']) ? (int)$_SESSION['user']['id'] :
         </div>
     </div>
 
-    <!-- Recenze ověřených zákazníků -->
+    <!-- Sekce hodnocení a recenzí -->
     <div id="recenze" class="mb-4">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <h3 class="h4 mb-0">Hodnocení a recenze zákazníků</h3>
+            <h2 class="h4 mb-0">Hodnocení a recenze zákazníků</h2>
             <?php if (($statistikyRecenzi['pocet'] ?? 0) > 0): ?>
                 <div class="d-flex align-items-center gap-2">
                     <span class="fs-4 text-warning">★</span>
@@ -136,11 +138,11 @@ $currentUserId = isset($_SESSION['user']['id']) ? (int)$_SESSION['user']['id'] :
             <?php endif; ?>
         </div>
 
-        <!-- Formulář / stav možnosti přidat recenzi -->
+        <!-- Formulář nebo stav možnosti přidat recenzi -->
         <?php if ($muzeRecenzovat): ?>
             <div class="card shadow-sm mb-4 border-primary">
                 <div class="card-body">
-                    <h5 class="card-title mb-3">Napsat recenzi k zakoupenému produktu</h5>
+                    <h3 class="h5 card-title mb-3">Napsat recenzi k zakoupenému produktu</h3>
                     <form method="POST" action="index.php?page=pridat_recenzi">
                         <input type="hidden" name="id_produktu" value="<?= (int)$produkt['id'] ?>">
 
@@ -157,7 +159,7 @@ $currentUserId = isset($_SESSION['user']['id']) ? (int)$_SESSION['user']['id'] :
                         </div>
 
                         <div class="mb-3">
-                            <label for="komentar" class="form-label fw-bold">Vaše zkušenost s obuví:</label>
+                            <label for="komentar" class="form-label fw-bold">Vaše zkušenost s obuví <span class="text-muted fw-normal">(volitelné)</span>:</label>
                             <textarea class="form-control" id="komentar" name="komentar" rows="3" placeholder="Jak boty sedí, jak jsou pohodlné, kvalita zpracování..."></textarea>
                         </div>
 
@@ -179,7 +181,7 @@ $currentUserId = isset($_SESSION['user']['id']) ? (int)$_SESSION['user']['id'] :
             </div>
         <?php endif; ?>
 
-        <!-- Seznam existujících recenzí -->
+        <!-- Výpis existujících recenzí -->
         <?php if (empty($recenze)): ?>
             <div class="card shadow-sm">
                 <div class="card-body text-center text-muted py-4">
@@ -201,8 +203,7 @@ $currentUserId = isset($_SESSION['user']['id']) ? (int)$_SESSION['user']['id'] :
                             <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
                                 <div>
                                     <span class="fw-bold me-2"><?= htmlspecialchars($rec['uzivatelske_jmeno']) ?></span>
-                                    <span class="badge bg-success-subtle text-success border border-success-subtle">✓ Ověřený nákup</span>
-                                    <div class="text-warning fs-5 lh-1 mt-1" aria-label="Hodnocení <?= $hvezdy ?> z 5">
+                                    <div class="text-warning fs-5 lh-1 mt-1" role="img" aria-label="Hodnocení <?= $hvezdy ?> z 5">
                                         <?= str_repeat('★', $hvezdy) ?><span class="text-muted opacity-25"><?= str_repeat('★', 5 - $hvezdy) ?></span>
                                     </div>
                                 </div>
@@ -211,10 +212,9 @@ $currentUserId = isset($_SESSION['user']['id']) ? (int)$_SESSION['user']['id'] :
 
                             <?php if (!empty($rec['komentar'])): ?>
                                 <p class="card-text mb-3"><?= nl2br(htmlspecialchars($rec['komentar'])) ?></p>
-                            
                             <?php endif; ?>
 
-                           <!-- Lajk / Dislajk tlačítka -->
+                            <!-- Hlasování o užitečnosti recenze -->
                             <div class="d-flex align-items-center justify-content-end gap-2 pt-2 border-top vote-box" data-review-id="<?= $recId ?>">
                                 <span class="text-muted small me-1">Byla tato recenze užitečná?</span>
 
@@ -259,6 +259,7 @@ $currentUserId = isset($_SESSION['user']['id']) ? (int)$_SESSION['user']['id'] :
     </div>
 </div>
 
+<!-- AJAX skript pro hlasování u recenzí bez znovunačtení stránky -->
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.vote-form').forEach(function (form) {
