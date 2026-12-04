@@ -49,10 +49,10 @@ class ProductModel {
      */
     public function getPriceBounds(array $filters = []): array {
         $sql = "SELECT 
-                    FLOOR(MIN(cena * (1 - COALESCE(sleva, 0) / 100))) AS min_cena,
-                    CEIL(MAX(cena * (1 - COALESCE(sleva, 0) / 100))) AS max_cena
-                FROM produkty
-                WHERE 1=1";
+            CEIL(MIN(cena * (1 - COALESCE(sleva, 0) / 100))) AS min_cena,
+            CEIL(MAX(cena * (1 - COALESCE(sleva, 0) / 100))) AS max_cena
+        FROM produkty
+        WHERE 1=1";
         $params = [];
 
         if (!empty($filters['kategorie']) && is_array($filters['kategorie'])) {

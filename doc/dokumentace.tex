@@ -1,0 +1,168 @@
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[czech]{babel}
+\usepackage[margin=1.9cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\setlist[itemize]{noitemsep, topsep=2pt}
+\setlist[enumerate]{noitemsep, topsep=2pt}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\emergencystretch=3em
+
+\begin{document}
+
+% ==============================================================================
+% TITULNÍ STRANA
+% ==============================================================================
+\begin{titlepage}
+    \centering
+    \vspace*{0.2cm}
+    
+    \includegraphics[width=8.5cm]{FAV_cmyk.pdf} \\[0.5em]
+    
+    {\Large \textsc{Západočeská univerzita v Plzni}} \\[0.4em]
+    {\large Fakulta aplikovaných věd}
+    
+    \vspace{2.2cm}
+    \hrule
+    \vspace{0.8cm}
+    
+    {\large \textbf{Semestrální práce z předmětu KIV/WEB}} \\[0.8em]
+    {\Huge \textbf{Webový e-shop s obuví}} \\[0.4em]
+    {\Large \textit{(objednávkový a administrační systém)}}
+    
+    \vspace{0.8cm}
+    \hrule
+    \vspace{2.2cm}
+    
+    \begin{tabular}{@{}r l@{}}
+        \textbf{Autor:} & Jakub Husák \\[0.5em]
+        \textbf{Osobní číslo:} & A25B0248P \\[0.5em]
+        \textbf{E-mail:} & \texttt{husakjak@students.zcu.cz} \\[0.5em]
+        \textbf{Předmět:} & KIV/WEB -- Webové aplikace \\[0.5em]
+        \textbf{Repozitář:} & \url{https://github.com/kubahusy/kiv-web_eshop} \\[0.5em]
+        \textbf{Datum vytvoření:} & 4. prosince 2026 \\
+    \end{tabular}
+    
+    \vfill
+    {\normalsize Plzeň 2026}
+\end{titlepage}
+\setcounter{page}{2}
+
+% ==============================================================================
+\section{Zadání a cíl práce}
+Téma vychází ze standardního zadání předmětu KIV/WEB (varianta \textbf{Objednávkový systém}), aplikovaného na objednávání a správu sortimentu obuvi. Aplikace umožňuje nepřihlášeným uživatelům prohlížet a filtrovat katalog, nakupovat bez registrace i se registrovat jako zákazník s možností zažádat o roli dodavatele. Zákazník vkládá obuv do košíku, odesílá objednávky, sleduje historii objednávek a hodnotí zakoupené zboží. Dodavatel spravuje produkty, sleduje počet objednaných kusů a vyřizuje objednávky. Administrátor schvaluje dodavatele, moderuje recenze a spravuje uživatelské účty (rozšířeno o roli superadmina).
+
+% ==============================================================================
+\section{Použité technologie a jejich využití}
+\begin{itemize}
+    \item \textbf{PHP 8.2+ (Backend):} Zajišťuje směrování požadavků, správu relací (\texttt{session}), validaci formulářů, kontrolu oprávnění a ukládání nahrávaných fotografií produktů.
+    \item \textbf{MySQL / MariaDB a PDO (Databázová vrstva):} Uchovává data o uživatelích, sortimentu, objednávkách a recenzích. Dotazy využívají rozhraní PDO (prepared statements) a databázové transakce.
+    \item \textbf{HTML5, CSS3 a Bootstrap 5.3 (Frontend a responzivita):} Zajišťuje responzivní zobrazení na desktopu i mobilu (mřížka karet v katalogu, sbalitelná navigace, modální okna a \texttt{table-responsive} u tabulek).
+    \item \textbf{JavaScript ES6 a Fetch API (AJAX):} Použito pro živé filtrování katalogu bez znovunačítání stránky (včetně přepočtu cenového rozsahu) a pro hlasování o užitečnosti recenzí (\textit{like}/\textit{dislike}).
+    \item \textbf{Quill.js 1.3 (WYSIWYG editor):} Nasazen v rozhraní dodavatele pro formátování popisů produktů.
+\end{itemize}
+
+% ==============================================================================
+\section{Adresářová struktura aplikace}
+Projekt je rozčleněn do adresářů oddělujících aplikační logiku, databázi, šablony a statické soubory:
+
+\begin{table}[h!]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.12}
+    \begin{tabularx}{\textwidth}{@{}l X@{}}
+        \toprule
+        \textbf{Adresář / Soubor} & \textbf{Obsah a účel} \\
+        \midrule
+        \texttt{index.php} & Jednotný vstupní bod aplikace (\textit{Front Controller}) a registrace autoloaderu. \\
+        \texttt{models/} & Databázové modely: \texttt{DatabaseModel.php}, \texttt{ProductModel.php}, \texttt{OrderModel.php}, \texttt{UserModel.php}, \texttt{ReviewModel.php}. \\
+        \texttt{controllers/} & Aplikační kontrolery: \texttt{ProductController.php}, \texttt{CartController.php}, \texttt{UserController.php}, \texttt{SupplierController.php}, \texttt{AdminController.php}, \texttt{SuperAdminController.php}. \\
+        \texttt{views/} & Prezentační šablony rozdělené podle modulů (\texttt{layouts/header.php}, \texttt{layouts/footer.php}, katalog, detail produktu, košík, profil a administrační sekce). \\
+        \texttt{assets/} & Soubor vlastních kaskádových stylů \texttt{style.css} doplňující vzhled frameworku Bootstrap. \\
+        \texttt{uploads/} & Úložiště nahraných fotografií produktů a loga e-shopu. \\
+        \texttt{db/} & Databázové skripty \texttt{create\_db.sql} (schéma s testovacími daty) a \texttt{drop\_db.sql} (smazání DB). \\
+        \texttt{doc/} & Technická dokumentace k projektu ve formátu PDF, zdrojový kód v LaTeXu a ER diagram. \\
+        \texttt{README.md} & Základní popis projektu, přehled funkcí a stručný návod ke spuštění v repozitáři. \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Přehled adresářové struktury aplikace}
+\end{table}
+
+% ==============================================================================
+\section{Architektura aplikace a přehled tříd}
+Aplikace využívá vzor \textbf{Model--View--Controller (MVC)} s jednotným vstupním bodem \texttt{index.php}, který na základě GET parametru \texttt{page} volá příslušný kontroler. Načítání tříd řeší vlastní autoloader (standard \textbf{PSR-4}) mapující jmenné prostory \texttt{App\textbackslash Models} a \texttt{App\textbackslash Controllers} na složky \texttt{models/} a \texttt{controllers/}.
+
+\subsection*{Zodpovědnosti tříd modelové vrstvy (\texttt{App\textbackslash Models})}
+\begin{itemize}
+    \item \texttt{DatabaseModel}: Zapouzdřuje instanci připojení \texttt{PDO} k databázi \texttt{eshop}.
+    \item \texttt{ProductModel}: Zajišťuje čtení katalogu, dynamické filtrování, výpočet cenových rozsahů, přehled prodaných kusů a CRUD operace nad sortimentem.
+    \item \texttt{OrderModel}: Řídí vytváření objednávek, načítání historie a změny stavů včetně transakční aktualizace skladových zásob.
+    \item \texttt{UserModel}: Spravuje registraci, přihlašování, úpravy i mazání profilů, žádosti o roli dodavatele a správu uživatelských rolí.
+    \item \texttt{ReviewModel}: Ukládá recenze, počítá průměrná hodnocení, ověřuje nárok na recenzi (zakoupený produkt) a eviduje hlasy užitečnosti.
+\end{itemize}
+
+\subsection*{Zodpovědnosti tříd kontrolerů (\texttt{App\textbackslash Controllers})}
+\begin{itemize}
+    \item \texttt{ProductController}: Obsluhuje katalog, AJAX požadavky na filtrování obuvi, detail produktu a vkládání i hodnocení recenzí (POST i AJAX).
+    \item \texttt{CartController}: Spravuje nákupní košík v relaci (přidání, úprava množství, odebrání) a odeslání objednávky.
+    \item \texttt{UserController}: Zajišťuje přihlášení, registraci, správu a smazání profilu a přehled objednávek uživatele.
+    \item \texttt{SupplierController}: Poskytuje rozhraní dodavatele pro správu produktů (nahrávání fotek, sanitizace popisu z Quill.js), přehled prodaných kusů a vyřizování objednávek.
+    \item \texttt{AdminController}: Zajišťuje mazání nevhodných recenzí, schvalování či zamítání žádostí o roli dodavatele a změnu rolí uživatelů.
+    \item \texttt{SuperAdminController}: Umožňuje zakládat nové uživatelské účty s libovolnou přiřaditelnou rolí a spravovat role všech uživatelů.
+\end{itemize}
+
+% ==============================================================================
+\section{Databázový model}
+Relační databáze \texttt{eshop} (kódování \texttt{utf8\_czech\_ci}, InnoDB) obsahuje 10 tabulek propojených cizími klíči. Číselníky \texttt{role}, \texttt{kategorie}, \texttt{pohlavi} a \texttt{stav\_objednavky} definují výčtové hodnoty. Volitelný cizí klíč v tabulce \texttt{objednavky} umožňuje nákup i nepřihlášeným uživatelům; položky objednávky včetně velikosti a jednotkové ceny uchovává vazební tabulka \texttt{polozky\_objednavky}. Změny skladových zásob chrání databázové transakce (s atomickým odečtem kusů a zámkem řádku \texttt{FOR UPDATE} při změně stavu objednávky).
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.70\textwidth, trim=0 420 0 0, clip]{er_diagram.pdf}
+    \caption{ER diagram relační databáze \texttt{eshop}}
+\end{figure}
+\newpage
+
+% ==============================================================================
+\section{Uživatelské role, bezpečnost a zprovoznění}
+\subsection*{Přístupové role a zabezpečení}
+Systém rozlišuje 5 rolí: \textbf{1.~Nepřihlášený uživatel} (katalog, košík, nákup bez registrace, registrace), \textbf{2.~Zákazník} (profil, historie objednávek, recenze a hlasování), \textbf{3.~Dodavatel} (správa produktů, přehled prodejů a vyřizování objednávek), \textbf{4.~Administrátor} (moderování recenzí, schvalování dodavatelů a správa uživatelů) a \textbf{5.~Superadmin} (zakládání účtů a plná správa rolí).
+
+Ochrana proti \textbf{SQL Injection} využívá \texttt{PDO::prepare} s vypnutou emulací parametrů (\texttt{ATTR\_EMULATE\_PREPARES => false}). Proti \textbf{XSS} jsou výstupy ošetřeny funkcí \texttt{htmlspecialchars()} a popis z Quill.js je na serveru sanitizován (\texttt{strip\_tags} a odstranění HTML atributů). Hesla jsou hashována pomocí \texttt{password\_hash()} (algoritmus \textbf{Bcrypt}) a nahrávané obrázky procházejí kontrolou velikosti (max. 5\,MB) i MIME typu přes \texttt{fileinfo} (JPG, PNG, WEBP).
+
+\subsection*{Instalace, provoz a výchozí uživatelské účty}
+Aplikace běží lokálně (např. XAMPP na adrese \texttt{http://localhost/kiv-web\_eshop/}) a nevyužívá žádné externí služby ani API třetích stran. Vyžaduje \textbf{PHP 8.2+} s rozšířeními \texttt{pdo\_mysql} a \texttt{fileinfo} a server \textbf{MySQL / MariaDB}.
+
+Postup instalace: nakopírujte soubory do kořenového adresáře serveru a nastavte práva zápisu pro složku \texttt{uploads/}. Importujte skript \texttt{db/create\_db.sql}, který vytvoří databázi \texttt{eshop} včetně tabulek a testovacích dat (pro odstranění databáze slouží \texttt{db/drop\_db.sql}). Připojení k DB (hostitel, název DB, uživatel, heslo) lze upravit v souboru \texttt{models/DatabaseModel.php}. Výchozí účty používají heslo \texttt{Heslo123}:
+
+\begin{table}[h!]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.12}
+    \begin{tabular}{@{}llll@{}}
+        \toprule
+        \textbf{Role} & \textbf{Login (uživ. jméno)} & \textbf{E-mail} & \textbf{Heslo} \\
+        \midrule
+        Superadmin & \texttt{husakjak} & \texttt{jakub.husak@eshop.cz} & \texttt{Heslo123} \\
+        Administrátor & \texttt{admin\_novak} & \texttt{petr.novak@eshop.cz} & \texttt{Heslo123} \\
+        Dodavatel & \texttt{klara\_svobodova} & \texttt{klara.svobodova@seznam.cz} & \texttt{Heslo123} \\
+        Zákazník & \texttt{tomas\_dvorak} & \texttt{tomas.dvorak@seznam.cz} & \texttt{Heslo123} \\
+        Zákazník & \texttt{lucie\_kralova} & \texttt{lucie.kralova@gmail.com} & \texttt{Heslo123} \\
+        \bottomrule
+    \end{tabular}
+    \caption{Seznam výchozích testovacích účtů v databázi}
+\end{table}
+
+\end{document}
