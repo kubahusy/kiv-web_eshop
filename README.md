@@ -32,10 +32,7 @@ kiv-web_eshop/
 │   ├── create_db.sql      # Inicializační SQL skript (vytvoření DB, tabulek a testovacích dat)
 │   └── drop_db.sql        # SQL skript pro kompletní odstranění databáze
 ├── doc/
-│   ├── dokumentace.pdf    # Finální technická dokumentace v PDF
-│   ├── dokumentace.tex    # Zdrojový kód dokumentace v LaTeXu
-│   ├── er_diagram.pdf     # ER diagram relační databáze
-│   └── FAV_cmyk.pdf       # Logo fakulty pro titulní stranu
+│   └── dokumentace.pdf    # Finální technická dokumentace v PDF
 ├── models/                # Databázové modely (Database, Product, Order, User, Review)
 ├── uploads/               # Úložiště nahraných fotografií produktů a loga e-shopu
 ├── views/                 # Prezentační šablony (layouts/, admin/, supplier/, superadmin/ a veřejné stránky)
